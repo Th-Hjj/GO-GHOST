@@ -159,19 +159,14 @@ namespace GoGhost.Duel
             guide.color = Color.Lerp(Color.black, OverridePalette.Text, .58f); guide.Brush = OverridePalette.Text;
             face.gameObject.AddComponent<CharacterFaceCanvas>().Initialize(game.Appearance, () => game.Paused || OverlayOpen);
             OvArrive(face, Vector2.zero, 2);
-            // A compact Override tag docked to the head's lower rim; fades out after the first stroke.
+            // Plain monospace placeholder inside the lower face interior (matching "Enter Your Name"); fades out on first stroke.
             if (!game.Appearance.DrawingGuideDismissed)
             {
-                var promptLabel = OvText("Draw Here", frame, Vector2.zero, new Vector2(240, 36), 24, OverridePalette.SignalText, TextAlignmentOptions.Capline, false, 1);
-                float promptWidth = promptLabel.GetPreferredValues().x + 42;
-                var prompt = Rect("DrawPrompt", frame, At(1140 - promptWidth / 2, 500, promptWidth, 36), new Vector2(promptWidth, 36));
-                var promptSlab = prompt.gameObject.AddComponent<SlabGraphic>();
-                promptSlab.color = OverridePalette.SurfaceHover; promptSlab.Cut = 8; promptSlab.raycastTarget = false;
-                promptLabel.rectTransform.SetParent(prompt, false);
-                promptLabel.rectTransform.anchoredPosition = Vector2.zero;
-                promptLabel.rectTransform.sizeDelta = new Vector2(promptWidth, 36);
+                var prompt = Text("Draw Here", face, new Vector2(0, -162), new Vector2(220, 32), 20, TextAlignmentOptions.Center, OvDialogueFont());
+                prompt.name = "DrawPrompt";
+                prompt.color = OverridePalette.TextDim;
+                prompt.raycastTarget = false;
                 prompt.gameObject.AddComponent<DrawPromptFade>().Appearance = game.Appearance;
-                OvArrive(prompt, new Vector2(0, -18), 3);
             }
             OvButton("Clear", frame, At(1384, 270, 130, 52), new Vector2(130, 52), game.Appearance.Clear, OverrideButtonKind.Tertiary, 30,
                 enterDelay: Enter(4), align: TextAlignmentOptions.Capline).name = "ClearFace";

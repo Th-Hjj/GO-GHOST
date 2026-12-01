@@ -15,7 +15,7 @@ namespace GoGhost.Duel
         float supportSince, nextPlatformMove;
         int supportAttacks, platformFinishedAttacks;
         BossMotionProfile platformJumpMotion, camoJumpMotion;
-        const float CamoJumpSpeedScale = .7f;
+        const float CamoJumpSpeedScale = .8f;
         public bool PlatformPressureEnabled => gunPlatforms.Count > 0;
         public bool PlatformBlinkActive => blinkSupport != null && camoTravelling;
         public int PlatformMoves { get; private set; }
@@ -37,8 +37,8 @@ namespace GoGhost.Duel
             // Reuse the approved air steering on every layout; ground speed and jump height stay unchanged.
             platformJumpMotion = new BossMotionProfile { Speed = 9.5f, Acceleration = 65f, AirControl = 1,
                 Braking = motion.Braking, JumpSpeed = motion.JumpSpeed, GravityScale = motion.GravityScale, ArrivalBraking = true };
-            // Time-scale the jump arc by 0.7 (30% slower speed, 0.49x gravity/accel) so invisible relocation
-            // preserves identical platform reach and arc height while taking ~43% longer instead of feeling instant.
+            // Time-scale the jump arc by 0.8 (20% slower speed, 0.64x gravity/accel) so invisible relocation
+            // preserves identical platform reach and arc height while taking ~25% longer instead of feeling instant.
             float scaleSq = CamoJumpSpeedScale * CamoJumpSpeedScale;
             camoJumpMotion = new BossMotionProfile
             {

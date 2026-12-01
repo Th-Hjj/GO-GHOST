@@ -167,7 +167,7 @@ One player stands on the right roof with their back to the camera, looking towar
 
 **Difficulty.** New Game presents Easy, Normal and Hard on one row with Normal selected. A smaller Tutorial On / Off row sits below the cards, aligned with Continue on the left. The selected option uses the same light fill as the selected difficulty. Each New Game starts with Tutorial On. Continue applies both choices and opens character creation. Back returns to the previous screen with the existing save intact. Title Settings can edit the saved run. During a run the same Settings row allows changes between attempts, including on defeat. It displays the current value as plain text throughout a fight, its countdown, phase changes, victory presentation and the Test Room. Retry takes the selected difficulty into the new attempt.
 
-**Who Are You (D4).** This is the first time the player hears the voice. WHO, ARE and YOU slam in on the spoken words; YOU is Signal with one glitch. The voice slab sits above them with no name. The head is 440 across, with no ring round it. The cursor is a ring the size of the brush. Clear sits to the right; the name field and Upload sit under the head. A dim ghost face (two eyes, then a smile) loops inside the head with a travelling brush ring until the player's first stroke. Clear on an untouched canvas lets the demonstration continue. After the first stroke, Clear leaves the head blank.
+**Who Are You (D4).** This is the first time the player hears the voice. WHO, ARE and YOU slam in on the spoken words; YOU is Signal with one glitch. The voice slab sits above them with no name. The head is 440 across, with no ring round it. The cursor is a ring the size of the brush. Clear sits to the right; the name field and Upload sit under the head. A ghost face (two eyes, then a smile) loops inside the head with a travelling brush ring, and a compact slanted `Draw Here` tag (`SurfaceHover` slab, `SignalText`) docks to the head's lower rim until the player's first stroke, fading out over .18 s (Thomas, 2026-11-30). Clear on an untouched canvas lets the demonstration continue. After the first stroke, Clear leaves the head blank.
 
 **Uploading (D4b).** A fixed scan of about 2.4 s. A bright Signal line with a fading wake sweeps down the drawn face and back up, then the head flashes Signal once (no flash with Reduce Flashing). Upload turns into the Uploading bar with its percentage. Back and Clear dim.
 
@@ -182,7 +182,7 @@ One player stands on the right roof with their back to the camera, looking towar
 - Completing one side moves to the other if it is still empty. Clicking a card returns to that side. Either side may be chosen first.
 - Card states: empty and inactive is Surface with Disabled text; active is filled (Text for Condition, system colour for Action); filled and inactive is Neutral.
 - The arrow is #3A3A44 until the condition is complete, then Signal and moving.
-- Happy's box reads the hovered or selected description. Cancel and Confirm sit bottom right; Confirm is disabled until the rule is complete.
+- Happy's box reads the hovered option or parameter chip's description (parameter hover added 2026-11-30). Cancel and Confirm sit bottom right; Confirm is disabled until the rule is complete.
 - Entering the editor slides the character from the left to the centre; Confirm and Cancel reverse it.
 
 **Target Profile (D6).** Right side is a field of the mission colour cut on the slab angle with a hazard edge and a large Ink silhouette of the target. The Final Boss uses the flowing rainbow from his overview card behind the Ink body, including the field opening and closing; his axe keeps its existing colours. Left: Back, Mission N in the mission colour, the title, and four fields: Codename, Threat, Weapon and Location. Skills is omitted to keep the attacks a discovery in combat (Thomas, 2026-11-14). All four fields are shown from the start and arrive in a short cascade. On a first opening Happy reads the file aloud without waiting for clicks; the field being read has a Signal marker and underline. Back works at any moment.
@@ -236,7 +236,7 @@ The Rules sidebar still slides in as the countdown begins. Each number is heard:
 
 **Help (D15).** Removed on 2026-11-15. The menu's Key Bindings page shows the controls with the player's own keys; the Test Room still lists them in its corner.
 
-**Test Room (D16).** The combat HUD with Back above the sidebar, TEST ROOM on a tertiary slab inside the arena's top-left corner, and the Dummy Robot name, HP and bar in Text dim.
+**Test Room (D16).** The combat HUD with Back above the sidebar, TEST ROOM on a tertiary slab inside the arena's top-left corner, the Dummy Robot name, HP and bar in Text dim, and a five-row single-column control legend in the arena's top-right corner (`Move`, `Jump / Drop`, `Dodge`, `Fire / Rapid`, `Reload`; Thomas, 2026-11-30) using compact labels for the player's active bindings.
 
 ## Changes to earlier decisions
 

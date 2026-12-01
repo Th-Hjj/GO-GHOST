@@ -477,13 +477,19 @@ namespace GoGhost.Duel
                     var draft = rule.Copy();
                     ConditionalCatalog.SetConditionOption(draft, p, selectedConditionIndex);
                     return ConditionalCatalog.ConditionChoiceReason(draft) == null;
-                }, unfold);
+                }, unfold, p =>
+                {
+                    var draft = rule.Copy();
+                    ConditionalCatalog.SetConditionOption(draft, p, selectedConditionIndex);
+                    return ConditionalCatalog.ConditionChoiceReason(draft) ?? ConditionalCatalog.ConditionDescription(draft, selectedConditionIndex);
+                });
         }
 
         // The parameter row: each chip is as wide as its word needs, and the whole row shares one type size,
         // so a long word such as On Platform does not end up smaller than its neighbours.
         void OvParameterRow(RectTransform panel, string name, string[] parameters, int rows, int current, Color colour, float side,
-            System.Action<int> pick, System.Func<int, bool> allowed, bool unfold)
+            System.Action<int> pick, System.Func<int, bool> allowed, bool unfold,
+            System.Func<int, string> describe = null, NeuralBodySystem system = NeuralBodySystem.None)
         {
             if (parameters.Length == 0) return;
             const float gap = 8, points = 22;
@@ -498,6 +504,18 @@ namespace GoGhost.Duel
                 var button = OvOption(name + p, parameters[p], panel, PickSlot(panel, left, rows * PickPitch, width, PickChip), new Vector2(width, PickChip),
                     () => pick(value), current == p ? colour : ChoiceFill, current == p ? OverridePalette.Ink : colour, points, -1, side, ChoiceFill);
                 button.interactable = allowed(p);
+                if (describe != null)
+                {
+                    string tip = describe(p);
+                    if (!string.IsNullOrEmpty(tip))
+                    {
+                        var hover = button.gameObject.AddComponent<RuleOptionHover>();
+                        hover.Description = tip;
+                        bool demonstrate = system != NeuralBodySystem.None && button.interactable;
+                        hover.Enter = () => { hoveredRuleOption = hover; if (demonstrate) PreviewRule(system); };
+                        hover.Leave = () => { if (hoveredRuleOption == hover) hoveredRuleOption = null; if (demonstrate) PreviewRule(NeuralBodySystem.None); };
+                    }
+                }
                 var behaviour = button.GetComponent<SlabButton>();
                 behaviour.Waiting = current < 0;
                 var label = behaviour.Label;
@@ -564,7 +582,12 @@ namespace GoGhost.Duel
                     var draft = rule.Copy();
                     ConditionalCatalog.SetActionOption(draft, p);
                     return ActionChoiceReason(draft, draft.Action) == null;
-                }, unfold);
+                }, unfold, p =>
+                {
+                    var draft = rule.Copy();
+                    ConditionalCatalog.SetActionOption(draft, p);
+                    return ActionChoiceReason(draft, draft.Action) ?? ConditionalCatalog.ResponseDescription(draft);
+                }, group.System);
         }
     }
 }

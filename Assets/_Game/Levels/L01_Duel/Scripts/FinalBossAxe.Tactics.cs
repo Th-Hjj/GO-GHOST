@@ -125,7 +125,8 @@ namespace GoGhost.Duel
             // ledge toward the target or toward the next launch site.
             if (!ApproachOnCurrentSupport(target))
             {
-                if (Mathf.Abs(target.y-actor.Position.y) > 1.45f) SeekContact();
+                // Only run blind contact search when sight is actually lost; while visible, hold footing instead of wandering off a platform.
+                if (!facts.Visible && Mathf.Abs(target.y-actor.Position.y) > 1.45f) SeekContact();
                 else motor.Brake();
             }
         }

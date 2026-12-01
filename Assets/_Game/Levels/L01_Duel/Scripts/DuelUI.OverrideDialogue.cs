@@ -156,9 +156,23 @@ namespace GoGhost.Duel
             // Until the first mark, a ghost face is drawn inside the head to show that it is a canvas.
             var guide = Rect("DrawGuide", face, Vector2.zero, new Vector2(490, 490)).gameObject.AddComponent<DrawGuide>();
             guide.Appearance = game.Appearance; guide.raycastTarget = false;
-            guide.color = Color.Lerp(Color.black, OverridePalette.Text, .42f); guide.Brush = OverridePalette.Text;
+            guide.color = Color.Lerp(Color.black, OverridePalette.Text, .58f); guide.Brush = OverridePalette.Text;
             face.gameObject.AddComponent<CharacterFaceCanvas>().Initialize(game.Appearance, () => game.Paused || OverlayOpen);
             OvArrive(face, Vector2.zero, 2);
+            // A compact Override tag docked to the head's lower rim; fades out after the first stroke.
+            if (!game.Appearance.DrawingGuideDismissed)
+            {
+                var promptLabel = OvText("Draw Here", frame, Vector2.zero, new Vector2(240, 36), 24, OverridePalette.SignalText, TextAlignmentOptions.Capline, false, 1);
+                float promptWidth = promptLabel.GetPreferredValues().x + 42;
+                var prompt = Rect("DrawPrompt", frame, At(1140 - promptWidth / 2, 500, promptWidth, 36), new Vector2(promptWidth, 36));
+                var promptSlab = prompt.gameObject.AddComponent<SlabGraphic>();
+                promptSlab.color = OverridePalette.SurfaceHover; promptSlab.Cut = 8; promptSlab.raycastTarget = false;
+                promptLabel.rectTransform.SetParent(prompt, false);
+                promptLabel.rectTransform.anchoredPosition = Vector2.zero;
+                promptLabel.rectTransform.sizeDelta = new Vector2(promptWidth, 36);
+                prompt.gameObject.AddComponent<DrawPromptFade>().Appearance = game.Appearance;
+                OvArrive(prompt, new Vector2(0, -18), 3);
+            }
             OvButton("Clear", frame, At(1384, 270, 130, 52), new Vector2(130, 52), game.Appearance.Clear, OverrideButtonKind.Tertiary, 30,
                 enterDelay: Enter(4), align: TextAlignmentOptions.Capline).name = "ClearFace";
 
@@ -249,6 +263,8 @@ namespace GoGhost.Duel
                 var face = (RectTransform)canvasFace.transform;
                 var guide = face.GetComponentInChildren<DrawGuide>();
                 if (guide != null) guide.gameObject.SetActive(false);
+                var prompt = page.GetComponentInChildren<DrawPromptFade>();
+                if (prompt != null) prompt.gameObject.SetActive(false);
                 startupScan = Rect("Upload scan", face, Vector2.zero, new Vector2(490, 490)).gameObject.AddComponent<HeadScan>();
                 startupScan.color = OverridePalette.Signal; startupScan.Radius = 206; startupScan.raycastTarget = false;
                 displayedPercent = -1;

@@ -40,10 +40,7 @@ namespace GoGhost.Duel
         public void Dispose() { if(rifle!=null) rifle.ShotFired-=OnShot; }
         void OnShot(Vector2 origin,Vector2 direction)
         { if(current.Visible) { lastShotAt=Time.time;lastAim=direction; } }
-        public static bool CanSee(Vector2 observer, Bounds bounds)
-            => CanSee(observer, bounds, false);
-
-        static bool CanSee(Vector2 observer, Bounds bounds, bool throughOneWay)
+        public static bool CanSee(Vector2 observer, Bounds bounds, bool throughOneWay = false)
         {
             for(int i=0;i<3;i++)
             {

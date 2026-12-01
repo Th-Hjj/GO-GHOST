@@ -84,6 +84,9 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
     public void ResetShotCounters() { ShotsFired = 0; ShotsHit = 0; TriggerPulls = 0; }
     private float nextFireTime;
     private float reloadDoneAt;
+    // Short press buffer keeps single-click manual revolver fire crisp across the 0.45 s interval.
+    private const float ManualFireBufferSeconds = .12f;
+    private float bufferedManualShotUntil = float.NegativeInfinity;
     private float firePointRadius = 0.5f;
     private bool isFiringVolley;
     private WeaponProfile burstWeapon;
@@ -124,6 +127,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
         IsReloading = false;
         AmmoInMagazine = snapshot.Weapon.MagazineSize;
         nextFireTime = 0f;
+        bufferedManualShotUntil = float.NegativeInfinity;
     }
 
     public void ConfigureLegacyCombat()
@@ -137,6 +141,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
         IsReloading = false;
         AmmoInMagazine = LegacyRifle.MagazineSize;
         nextFireTime = reloadDoneAt = 0f;
+        bufferedManualShotUntil = float.NegativeInfinity;
         ResetShotCounters();
         if (visual != null) visual.SetReloading(false);
         ApplyMuzzlePose();
@@ -147,6 +152,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
         CancelBurst();
         IsFiring = false;
         IsReloading = false;
+        bufferedManualShotUntil = float.NegativeInfinity;
         if (legacyCombat && visual != null) visual.SetReloading(false);
     }
 
@@ -221,16 +227,21 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
             if (visual != null) visual.SetReloading(false);
             ReloadFinished?.Invoke();
         }
-        if (!input.GameplayInputEnabled) { CancelBurst(); IsFiring=false; return; }
+        if (!input.GameplayInputEnabled) { CancelBurst(); IsFiring=false; bufferedManualShotUntil=float.NegativeInfinity; return; }
         if (!IsReloading && AmmoInMagazine < MagazineSize && input.ReloadPressedThisFrame)
         {
             CancelBurst();
             BeginReload();
             return;
         }
+        if (input.AutomaticFireOwned || input.BurstPressedThisFrame) bufferedManualShotUntil = float.NegativeInfinity;
+        else if (input.AttackPressedThisFrame) bufferedManualShotUntil = Time.time + ManualFireBufferSeconds;
         var request = input.FireRequest;
+        if (request == WeaponFireRequest.None && !input.AutomaticFireOwned && Time.time <= bufferedManualShotUntil)
+            request = WeaponFireRequest.Single;
         if (IsBursting)
         {
+            bufferedManualShotUntil = float.NegativeInfinity;
             if (Time.time >= nextBurstAt) FireBurstRound();
         }
         else
@@ -244,6 +255,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
                 var actor = input.AutomaticFireOwned ? ProjectileActor.InnerAI : ProjectileActor.Player;
                 if (request == WeaponFireRequest.Burst)
                 {
+                    bufferedManualShotUntil = float.NegativeInfinity;
                     burstWeapon=Weapon; burstBulletSpeed=BulletSpeed;
                     BurstBudget=BurstShotsRemaining=AmmoInMagazine;
                     burstActionId=action; burstActor=actor;
@@ -252,6 +264,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
                 }
                 else
                 {
+                    bufferedManualShotUntil = float.NegativeInfinity;
                     lastFireRequest=request;
                     nextFireTime=Time.time+FireInterval;
                     LastShotActionId=action;
@@ -292,6 +305,7 @@ public partial class PlayerShooting : MonoBehaviour, IAttemptAugmentation
     private void BeginReload()
     {
         IsReloading=true; IsFiring=false;
+        bufferedManualShotUntil=float.NegativeInfinity;
         reloadStartedAt=Time.time; reloadDuration=Mathf.Max(.01f,Weapon.ReloadSeconds);
         reloadDoneAt=reloadStartedAt+reloadDuration;
         if (visual != null) visual.SetReloading(true);

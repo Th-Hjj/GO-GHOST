@@ -64,11 +64,13 @@ public class PlayerInputReader : MonoBehaviour, IAttemptAugmentation
     public bool BurstPressedThisFrame { get; private set; }
     public bool ReloadPressedThisFrame => IsReady && GameplayInputEnabled && hasFocus && !NarrativePaused
         && GameSettings.Pressed(GameSettings.Reload);
+    // Manual LMB is one click per shot so automated Fire (Steady) rules earn continuous fire (Thomas, 2026-11-30).
+    // Raw AttackHeld still feeds the "Fire Button Held" condition.
     public WeaponFireRequest FireRequest => ConditionalControlsActive && ConditionalFrame.FireOwned
         ? ConditionalFrame.FireRequest
         : LegacyArmsAI ? (AttackHeld ? WeaponFireRequest.Continuous : WeaponFireRequest.None)
         : BurstPressedThisFrame ? WeaponFireRequest.Burst
-        : AttackHeld ? WeaponFireRequest.Continuous : WeaponFireRequest.None;
+        : AttackPressedThisFrame ? WeaponFireRequest.Single : WeaponFireRequest.None;
     public bool JumpPressedThisFrame { get; private set; }
     public bool JumpHeld { get; private set; }
     public bool DropPressedThisFrame { get; private set; }

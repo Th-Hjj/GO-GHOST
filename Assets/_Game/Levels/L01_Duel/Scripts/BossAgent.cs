@@ -108,11 +108,12 @@ namespace GoGhost.Duel
         void Update()
         {
             if(!Running||!IsAlive||Time.deltaTime<=0)return;
-            Perception.Tick(Position+Vector2.up*.35f, Axe != null);
+            // Gunner shots cross one-way platforms, so standing directly beneath his perch must not blind him.
+            Perception.Tick(Position+Vector2.up*.35f, Axe != null || profile.Kind == BossKind.Gunner);
             if(!IsTrainingEnemy&&!Actions.Committed&&!(Axe!=null&&Axe.Committed))
             {
                 var facts=Perception.Facts;
-                if(facts.Confidence>.1f)Face(facts.Position-Position);
+                if(facts.Confidence>.1f && (profile.Kind!=BossKind.Gunner || Mathf.Abs(facts.Position.x-Position.x)>.2f))Face(facts.Position-Position);
                 else if(Mathf.Abs(Velocity.x)>.1f)Face(Velocity);
             }
             if (IsGhost) TickGhost(); else if (IsTrainingEnemy) TickTraining(); else if (Axe != null) Axe.Tick(); else Tactics.Tick();

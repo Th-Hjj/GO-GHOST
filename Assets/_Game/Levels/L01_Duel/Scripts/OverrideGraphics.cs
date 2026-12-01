@@ -776,8 +776,8 @@ namespace GoGhost.Duel
         public float Thickness = 26;
         // The brush ring that travels with the strokes.
         public Color Brush = Color.white;
-        const float Loop = 4.6f, FadeAt = 3.5f, FadeSeconds = .7f, BrushLeaves = 2.75f;
-        static readonly float[] Begin = { .45f, 1.05f, 1.7f }, Seconds = { .32f, .32f, .8f };
+        const float Loop = 4.3f, FadeAt = 3.2f, FadeSeconds = .7f, BrushLeaves = 2.45f;
+        static readonly float[] Begin = { .15f, .75f, 1.4f }, Seconds = { .32f, .32f, .8f };
         static readonly Vector2[][] Strokes = BuildStrokes();
         float clock;
 
@@ -911,6 +911,29 @@ namespace GoGhost.Duel
                 ring.a = Mathf.Clamp01(t / .25f) * Mathf.Clamp01((BrushLeaves - t) / .2f);
                 Ring(vh, brush, half + 5, 3, ring);
             }
+        }
+    }
+
+    // Fades out the character-creation "Draw Here" tag as soon as the player makes their first mark.
+    public sealed class DrawPromptFade : MonoBehaviour
+    {
+        public CharacterAppearance Appearance;
+        CanvasGroup group;
+        const float FadeSeconds = .18f;
+
+        void OnEnable()
+        {
+            if (!TryGetComponent(out group)) group = gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            if (Appearance != null && Appearance.DrawingGuideDismissed) gameObject.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (Appearance == null || !Appearance.DrawingGuideDismissed) return;
+            if (TryGetComponent(out Arrive arrive) && arrive.enabled) arrive.enabled = false;
+            group.alpha = Mathf.MoveTowards(group.alpha, 0, Time.unscaledDeltaTime / FadeSeconds);
+            if (group.alpha <= 0) gameObject.SetActive(false);
         }
     }
 

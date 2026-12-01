@@ -149,8 +149,8 @@ namespace GoGhost.Duel
             PlayMetrics.SetName(Appearance.DisplayName, true);
             PlayMetrics.RecordConfiguration(DraftLoadout);
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
-            // Without the tutorial Happy neither greets the player nor guides the first rule.
-            if (installStarterRule && !TutorialWanted)
+            // Without the tutorial (or on developer playtest wave jumps) Happy neither greets the player nor guides the first rule.
+            if (!installStarterRule || !TutorialWanted)
             {
                 tutorialDone = true;
                 FirstConfiguration = false;

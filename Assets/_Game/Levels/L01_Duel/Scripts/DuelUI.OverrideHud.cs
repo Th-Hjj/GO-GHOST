@@ -51,26 +51,33 @@ namespace GoGhost.Duel
                 (bounds.max.x - centre.x) * unit, (bounds.max.y - centre.y) * unit);
         }
 
-        // The Test Room lists the controls in the arena's top right corner, with the player's own keys.
+        // Shorten verbose mouse/modifier names in the compact Test Room list while still reflecting player rebinds.
+        static string TestRoomKeyLabel(int binding)
+        {
+            string label = GameSettings.BindingLabel(binding);
+            if (string.Equals(label, "Left mouse", System.StringComparison.OrdinalIgnoreCase)) return "LMB";
+            if (string.Equals(label, "Right mouse", System.StringComparison.OrdinalIgnoreCase)) return "RMB";
+            if (string.Equals(label, "Middle mouse", System.StringComparison.OrdinalIgnoreCase)) return "MMB";
+            if (string.Equals(label, "Left Shift", System.StringComparison.OrdinalIgnoreCase)) return "Shift";
+            return label;
+        }
+
+        // The Test Room lists the core combat controls in the arena's top right corner, with the player's own keys.
         void BuildTestRoomControls(RectTransform hud, UnityEngine.Rect arena)
         {
             (string key, string action)[] controls =
             {
-                (GameSettings.BindingLabel(GameSettings.MoveLeft) + " / " + GameSettings.BindingLabel(GameSettings.MoveRight), "Move left / right"),
-                (GameSettings.BindingLabel(GameSettings.Jump), "Jump"),
-                (GameSettings.BindingLabel(GameSettings.Dodge), "Dodge"),
-                (GameSettings.BindingLabel(GameSettings.Reload), "Reload"),
-                ("Mouse", "Aim"),
-                (GameSettings.BindingLabel(GameSettings.Fire), "Fire"),
-                (GameSettings.BindingLabel(GameSettings.RapidFire), "Rapidly fire"),
-                (GameSettings.BindingLabel(GameSettings.Pause), "Pause / resume")
+                (TestRoomKeyLabel(GameSettings.MoveLeft) + " / " + TestRoomKeyLabel(GameSettings.MoveRight), "Move"),
+                (TestRoomKeyLabel(GameSettings.Jump) + " / S", "Jump / Drop"),
+                (TestRoomKeyLabel(GameSettings.Dodge), "Dodge"),
+                (TestRoomKeyLabel(GameSettings.Fire) + " / " + TestRoomKeyLabel(GameSettings.RapidFire), "Fire / Rapid"),
+                (TestRoomKeyLabel(GameSettings.Reload), "Reload")
             };
-            const float keyWidth = 150, labelWidth = 190, rowPitch = 40, columnWidth = keyWidth + 12 + labelWidth;
+            const float keyWidth = 148, labelWidth = 152, rowPitch = 40;
+            float left = arena.xMax - 18 - (keyWidth + 12 + labelWidth);
             for (int i = 0; i < controls.Length; i++)
             {
-                int column = i / 4, line = i % 4;
-                float left = arena.xMax - 18 - (2 - column) * columnWidth + (column == 0 ? -16 : 0);
-                float y = arena.yMax - 16 - 17 - line * rowPitch;
+                float y = arena.yMax - 16 - 17 - i * rowPitch;
                 var key = Rect("Control key", hud, new Vector2(left + keyWidth / 2, y), new Vector2(keyWidth, 34)).gameObject.AddComponent<SlabGraphic>();
                 key.color = OverridePalette.SurfaceHover; key.Cut = 8; key.raycastTarget = false;
                 var keyText = OvText(controls[i].key, key.transform, Vector2.zero, new Vector2(keyWidth - 20, 34), 22, OverridePalette.Text, TextAlignmentOptions.Capline, false, .5f);

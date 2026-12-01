@@ -14,7 +14,8 @@ namespace GoGhost.Duel
         Collider2D gunSupport, previousGunSupport, blinkSupport, lastBlinkSupport;
         float supportSince, nextPlatformMove;
         int supportAttacks, platformFinishedAttacks;
-        BossMotionProfile platformJumpMotion;
+        BossMotionProfile platformJumpMotion, camoJumpMotion;
+        const float CamoJumpSpeedScale = .7f, CamoMaxRouteSeconds = 3.5f;
         public bool PlatformPressureEnabled => gunPlatforms.Count > 0;
         public bool PlatformBlinkActive => blinkSupport != null && camoTravelling;
         public int PlatformMoves { get; private set; }
@@ -35,6 +36,9 @@ namespace GoGhost.Duel
             var motion = actor.Profile.Motion;
             // Reuse the approved air steering on every layout; ground speed and jump height stay unchanged.
             platformJumpMotion = new BossMotionProfile { Speed = 9.5f, Acceleration = 65f, AirControl = 1,
+                Braking = motion.Braking, JumpSpeed = motion.JumpSpeed, GravityScale = motion.GravityScale, ArrivalBraking = true };
+            // Invisible relocation runs 30% slower than visible platform jumps so traversal never feels like a teleport.
+            camoJumpMotion = new BossMotionProfile { Speed = platformJumpMotion.Speed * CamoJumpSpeedScale, Acceleration = 65f, AirControl = 1,
                 Braking = motion.Braking, JumpSpeed = motion.JumpSpeed, GravityScale = motion.GravityScale, ArrivalBraking = true };
             supportSince = Time.time;
         }
@@ -161,7 +165,7 @@ namespace GoGhost.Duel
             float score = 2 - Mathf.Abs(separation - EngagementDistance) * .12f
                 + Mathf.Min(angle / 45, 1) * .8f - Mathf.Abs(point.y - facts.Position.y - 1.7f) * .13f;
             if (Mathf.Abs(point.y - actor.Position.y) > .6f) score += .5f;
-            if (BossPerception.CanSee(point + Vector2.up * .35f, facts.Body)) score += 3;
+            if (BossPerception.CanSee(point + Vector2.up * .35f, facts.Body, true)) score += 3;
             if (separation < 3.2f) score -= 1.2f;
             if (support == previousGunSupport) score -= .8f;
             if (platformVisits.TryGetValue(support, out float visited)) score -= Mathf.Max(0, 1 - (Time.time - visited) / 10) * 1.3f;
@@ -217,9 +221,12 @@ namespace GoGhost.Duel
         }
 
         bool TryPlatformRoute(Vector2 destination, out ArenaNavigation2D.Route route, out Vector2[] path)
+            => TryPlatformRoute(destination, platformJumpMotion, out route, out path);
+
+        bool TryPlatformRoute(Vector2 destination, BossMotionProfile jumpMotion, out ArenaNavigation2D.Route route, out Vector2[] path)
         {
             var nav = actor.Navigation; var motor = actor.Motor;
-            if (nav.TryJumpTrajectory(actor.Position, destination, platformJumpMotion, motor.Size, out route, out path)) return true;
+            if (nav.TryJumpTrajectory(actor.Position, destination, jumpMotion, motor.Size, out route, out path)) return true;
             if (!nav.TrySupport(actor.Position, motor.Size, out var source)) return false;
             float inset = motor.Size.x * .5f + .15f;
             var launch = new Vector2(Mathf.Clamp(destination.x, source.bounds.min.x + inset, source.bounds.max.x - inset),
@@ -227,9 +234,22 @@ namespace GoGhost.Duel
             launch.x = Mathf.MoveTowards(actor.Position.x, launch.x, 3);
             if (!nav.TryRoute(actor.Position, launch, motor, out var approach) || approach.Duration > 1.2f) return false;
             foreach (var step in approach.Steps) if (step.Kind != ArenaNavigation2D.TravelKind.Walk) return false;
-            if (!nav.TryJumpTrajectory(launch, destination, platformJumpMotion, motor.Size, out var jump, out path)) return false;
+            if (!nav.TryJumpTrajectory(launch, destination, jumpMotion, motor.Size, out var jump, out path)) return false;
             route = approach; route.Steps.AddRange(jump.Steps); route.Duration += jump.Duration;
             return true;
+        }
+
+        bool TryCamoRoute(Vector2 destination, out ArenaNavigation2D.Route route, out BossMotionProfile routeMotion)
+        {
+            if (TryPlatformRoute(destination, camoJumpMotion, out route, out _))
+            {
+                routeMotion = camoJumpMotion;
+                return true;
+            }
+            // When the slower single jump cannot clear a gap, allow a grounded multi-step route across the arena.
+            routeMotion = null;
+            return actor.Navigation.TryRoute(actor.Position, destination, actor.Motor, out route)
+                && route != null && route.Duration <= CamoMaxRouteSeconds;
         }
 
         // Advance through reachable supports toward the last public target. No origin, bank or
@@ -280,12 +300,12 @@ namespace GoGhost.Duel
                 if (support == gunSupport || support == lastBlinkSupport) continue;
                 Vector2 point = PlatformPoint(support);
                 if (!PlatformPointValid(support, point, facts) || Vector2.Distance(point, facts.Position) < 3.2f
-                    || !BossPerception.CanSee(point + Vector2.up * .35f, facts.Body)
-                    || !TryPlatformRoute(point, out var route, out _)) continue;
+                    || !BossPerception.CanSee(point + Vector2.up * .35f, facts.Body, true)
+                    || !TryCamoRoute(point, out var route, out var routeMotion)) continue;
                 float weight = Mathf.Max(.15f, PlatformScore(support, point, facts));
                 if ((point.x - centre) * (actor.Position.x - centre) < 0) weight *= 2.5f;
                 if (Mathf.Abs(point.y - actor.Position.y) > .6f) weight *= 1.3f;
-                platformOptions.Add(new BossPlan { Destination = point, Score = weight, Route = route }); total += weight;
+                platformOptions.Add(new BossPlan { Destination = point, Score = weight, Route = route, JumpMotion = routeMotion }); total += weight;
             }
             if (platformOptions.Count == 0) return false;
             float pick = Random.value * total; var chosen = platformOptions[platformOptions.Count - 1];
@@ -297,7 +317,7 @@ namespace GoGhost.Duel
             if (!actor.Actions.TryStart(BossAbility.Camo, chosen.TargetHypothesis)) return false;
             plan = null; camoPlan = chosen; camoTravelling = true;
             blinkSupport = supportAtTarget;
-            actor.Motor.SetRoute(chosen.Route, platformJumpMotion);
+            actor.Motor.SetRoute(chosen.Route, chosen.JumpMotion);
             actor.Trace("platform camo committed to=" + chosen.Destination);
             return true;
         }

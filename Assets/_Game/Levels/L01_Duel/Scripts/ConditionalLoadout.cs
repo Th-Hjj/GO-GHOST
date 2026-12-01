@@ -628,18 +628,19 @@ namespace GoGhost.Duel
             switch(choice.Id)
             {
                 case ConditionIds.GroundState:
-                    if(choice.GroundState==GroundStateOption.OnGround)return "While you're standing on the arena floor.";
-                    if(choice.GroundState==GroundStateOption.OnPlatform)return "While you're standing on a platform.";
+                    if(choice.GroundState==GroundStateOption.OnGround)return "While you're on the ground.";
+                    if(choice.GroundState==GroundStateOption.OnPlatform)return "While you're on a platform.";
                     if(choice.GroundState==GroundStateOption.Airborne)return "While you're in the air.";
                     break;
                 case ConditionIds.EnemyDistance:
                     if(choice.Distance==EnemyDistanceOption.Close)return "While an enemy is close to you.";
-                    if(choice.Distance==EnemyDistanceOption.Mid)return "While an enemy is a medium distance away.";
+                    if(choice.Distance==EnemyDistanceOption.Mid)return "While an enemy is at mid range.";
                     if(choice.Distance==EnemyDistanceOption.Far)return "While an enemy is far from you.";
                     break;
                 case ConditionIds.IncomingAttack:
-                    if(choice.IncomingAttack==IncomingAttackOption.Melee)return "When an enemy is about to hit you up close.";
-                    if(choice.IncomingAttack==IncomingAttackOption.Ranged)return "When a bullet, beam, or sword wave is about to hit you.";
+                    if(choice.IncomingAttack==IncomingAttackOption.Any)return "When any attack is about to hit you.";
+                    if(choice.IncomingAttack==IncomingAttackOption.Melee)return "When a melee attack is about to hit you.";
+                    if(choice.IncomingAttack==IncomingAttackOption.Ranged)return "When a ranged attack is about to hit you.";
                     break;
             }
             return ConditionDescription(choice.Id);
@@ -695,20 +696,20 @@ namespace GoGhost.Duel
         {
             if(rule==null)return "";
             string action=ExecutionAction(rule);
-            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Higher)return "Get onto a platform above you.";
-            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Lower)return "Drop to the platform or floor below you.";
-            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Left)return "Get onto the nearest platform to your left.";
-            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Right)return "Get onto the nearest platform to your right.";
+            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Higher)return "Move to a higher platform.";
+            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Lower)return "Drop to a lower platform or the ground.";
+            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Left)return "Move to a platform on your left.";
+            if(action==ActionIds.ChangePlatform&&rule.PlatformDirection==PlatformDirectionOption.Right)return "Move to a platform on your right.";
             if(action==ActionIds.KeepDistance)
             {
                 switch(rule.KeepRange)
                 {
                     case KeepRangeOption.Short:return "Stay close to an enemy.";
-                    case KeepRangeOption.Mid:return "Stay a medium distance from an enemy.";
+                    case KeepRangeOption.Mid:return "Stay at mid range from an enemy.";
                     case KeepRangeOption.Long:return "Stay far from an enemy.";
                 }
             }
-            if(action==ActionIds.Dodge)return "Dodge away from the attack that's coming at you.";
+            if(action==ActionIds.Dodge)return "Dodge away from an incoming attack.";
             return ResponseDescription(action);
         }
         public static string ResponseDescription(string id)
@@ -721,15 +722,15 @@ namespace GoGhost.Duel
                 case ActionIds.AimAtDetectedEnemy:return "Aim at the visible enemy associated with the detected situation.";
                 case ActionIds.AimAssist:return "Auto aim assistance";
                 case ActionIds.FireOneShot:return "Fire one bullet.";
-                case ActionIds.ShortBurst:return "Quickly fire every bullet left in the cylinder.";
-                case ActionIds.Fire:return "Fire accurate shots one after another.";
+                case ActionIds.ShortBurst:return "Rapidly fire remaining bullets.";
+                case ActionIds.Fire:return "Fire bullets one by one.";
                 case ActionIds.HoldFire:return "Stop firing.";
                 case ActionIds.FireKeepReserve:return "Shoot until only two rounds remain in the magazine.";
                 case ActionIds.Dodge:return "Dodge away from an attack or toward an enemy.";
                 case ActionIds.DodgeTowardEnemy:return "Dodge toward an enemy.";
                 case ActionIds.DodgeMoveDirection:return "Dodge in your movement direction, or your last direction if stopped.";
                 case ActionIds.DodgeTowardAim:return "Dodge toward your aim.";
-                case ActionIds.ApproachEnemy:return "Move closer to an enemy.";
+                case ActionIds.ApproachEnemy:return "Move toward an enemy.";
                 case ActionIds.RetreatFromEnemy:return "Move away from an enemy.";
                 case ActionIds.KeepDistance:return "Keep a set distance from an enemy.";
                 case ActionIds.MoveTowardCenter:return "Move toward the center of the arena.";

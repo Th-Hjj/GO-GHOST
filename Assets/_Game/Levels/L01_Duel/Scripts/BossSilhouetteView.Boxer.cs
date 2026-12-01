@@ -119,9 +119,6 @@ namespace GoGhost.Duel
                 chargedWeapon.SetFloat("_AxeLit",boxer.Retired || !boxer.AxeOrdered ? 0 : boxer.LaunchProgress>=.6f ? .8f : .35f);
             if (boxer.Detached && !boxer.InFlight)
                 DrawSpiritContact(boxer);
-            // A landing edge carries a rim light, like every other place to stand.
-            if (boxer.PerchActive)
-                SetLine(AxeLine(29,"Axe perch rim",2),boxer.PerchLeft,boxer.PerchRight,SwordTellWidth(false,true),NeuralPalette.Alpha(NeuralPalette.Primary,.85f));
             if (boxer.Covering)
             {
                 // Defense shows a thin boundary, as the Swordsman's guard does. His is in his own rainbow,

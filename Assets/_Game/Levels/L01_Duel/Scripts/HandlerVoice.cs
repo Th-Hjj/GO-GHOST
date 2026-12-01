@@ -21,9 +21,9 @@ namespace GoGhost.Duel
         // The installed card and the body flash play before Happy speaks about the overview.
         const double InstallSpeechDelay = 1.4;
         internal TutorialFocus Focus { get; private set; }
-        internal bool CanOpenRuleEditor => !tutorialActive || Focus == TutorialFocus.AddRule;
-        internal bool CanEnterTestRoom => Focus is not (TutorialFocus.TargetProfile or TutorialFocus.TestLoadout);
-        internal bool CanStartMission => CanEnterTestRoom && Focus != TutorialFocus.EnterTestRoom;
+        internal bool CanOpenRuleEditor => !tutorialActive || Focus is TutorialFocus.AddRule or TutorialFocus.StartMission;
+        internal bool CanEnterTestRoom => !tutorialActive || Focus is TutorialFocus.EnterTestRoom or TutorialFocus.StartMission;
+        internal bool CanStartMission => !tutorialActive || Focus == TutorialFocus.StartMission;
         bool suspended;
         AudioClip interruptedClip;
         int interruptedSample;
@@ -252,7 +252,7 @@ namespace GoGhost.Duel
                 return;
             }
             pageSpeechAt = Math.Max(pageSpeechAt, AudioSettings.dspTime + InstallSpeechDelay);
-            SpeakSequence("Handler/TutorialPreparation", () =>
+            SpeakKeys(PostRuleTutorialKeys, () =>
             {
                 tutorialActive = false;
                 Focus = TutorialFocus.None;
@@ -313,10 +313,51 @@ namespace GoGhost.Duel
             }
         }
 
+        // Tutorial order (Thomas, 2026-11-30): try the starter rule in the Test Room first,
+        // then return to add a custom rule, then introduce Target Profile and Start Mission.
+        static readonly string[] IntroTutorialKeys =
+        {
+            "Handler/TutorialIntro",
+            "Handler/TutorialIntro2",
+            "Handler/TutorialIntro3",
+            "Handler/TutorialIntro4",
+            "Handler/TutorialIntro5",
+            "Handler/TutorialIntro8",
+            "Handler/TutorialIntroJump",
+            "Handler/TutorialIntroAssist",
+            "Handler/TutorialPreparationTest",
+            "Handler/TutorialPreparationEnterTest",
+        };
+        static readonly string[] PostRuleTutorialKeys =
+        {
+            "Handler/TutorialPreparationProfile",
+            "Handler/TutorialPreparationStart",
+        };
+
         IEnumerator ConfigurationTutorial(Action installExample)
         {
             while (suspended || PendingDialogue != null) yield return null;
-            SpeakSequence("Handler/TutorialIntro", installExample: installExample, auto: true);
+            SpeakKeys(IntroTutorialKeys, () => SpeakDialogue("Handler/TutorialIntro9"), installExample: installExample, auto: true);
+        }
+
+        void SpeakKeys(string[] keys, Action finished = null, Action installExample = null, bool auto = false, bool realtime = false)
+        {
+            int index = 0;
+            void Next()
+            {
+                if (index < keys.Length)
+                {
+                    string key = keys[index++];
+                    SpeakDialogue(key, Next, realtime);
+                    // Wait for the player to enter the Test Room or open the rule editor instead of auto-advancing past it.
+                    if ((auto && Focus is not (TutorialFocus.AddRule or TutorialFocus.EnterTestRoom)) || Focus == TutorialFocus.TestLoadout)
+                        StartCoroutine(AutoAdvance(dialogueId));
+                    if (key == "Handler/TutorialIntroJump") installExample?.Invoke();
+                    return;
+                }
+                finished?.Invoke();
+            }
+            Next();
         }
 
         void SpeakSequence(string prefix, Action finished = null, Action installExample = null, bool auto = false, bool realtime = false)

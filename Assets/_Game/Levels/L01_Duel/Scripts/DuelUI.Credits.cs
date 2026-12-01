@@ -9,20 +9,31 @@ namespace GoGhost.Duel
     public sealed partial class DuelUI
     {
         // Trial tuning. Units are the 1600x900 frame's; the window is the sky above the hazard band.
-        const float CreditsLead = .5f, CreditsSpeed = 80, CreditsWindowTop = 40, CreditsWindowHeight = 500, CreditsFade = 90;
-        const float CreditsRoleHeight = 44, CreditsNameHeight = 84, CreditsGap = 150;
+        const float CreditsLead = .5f, CreditsSpeed = 95, CreditsWindowTop = 40, CreditsWindowHeight = 500, CreditsFade = 90;
+        const float CreditsRoleHeight = 44, CreditsNameHeight = 84, CreditsGap = 120, CreditsSubGap = 44, CreditsLogoHeight = 88;
         // A row with columns sets its names side by side in smaller type: the playtesters, three to a line.
         const float CreditsSmallHeight = 58, CreditsColumn = 330;
-        // Thomas, 2026-11-18: the course stands over the instructor, the playtesters' names come later,
-        // and the fonts are no longer listed (their licence texts ship with the game).
-        static readonly (string over, string role, string[] names, int columns)[] CreditRows =
+        // Thomas, 2026-11-30: Instructor and Student Assistant sit together under CTIN 489; Alpha & Beta playtesters
+        // are merged alphabetically; Special Thanks highlights outside playtesters; USC Games & Berklee close the roll.
+        static readonly (string over, string role, string[] names, int columns, bool tightAfter)[] CreditRows =
         {
-            (null, "A game by", new[] { "Thomas Hong", "Walker Grupp" }, 1),
-            (null, "Music", new[] { "Efe Inan" }, 1),
-            ("CTIN 489, Fall 2026", "Instructor", new[] { "Jung-Ho Sohn" }, 1),
-            (null, "Playtesters", new[] { "[Placeholder]", "[Placeholder]", "[Placeholder]" }, 3),
+            (null, "A game by", new[] { "Thomas Hong", "Walker Grupp" }, 1, false),
+            (null, "Music", new[] { "Efe Inan" }, 1, false),
+            ("CTIN 489, Fall 2026", "Instructor", new[] { "Jung-Ho Sohn" }, 1, true),
+            (null, "Student Assistant", new[] { "Livia Tseng" }, 1, false),
+            (null, "Playtesters", new[]
+            {
+                "Amie Wang", "Ashley", "Ashley Li",
+                "Brandon", "Christopher Ho", "CJ Lino",
+                "Elisa Young", "Ethan Tran", "Jasiah Sims",
+                "Jayson Zhang", "Josh Lee", "Kaitlin Phung",
+                "Luis Gonzalez", "Martin Gong", "Ryan Pak",
+                "Sahil", "Samuel Wu", "Sarah",
+                "Steve", "Tomas Palmieri", "Xu Yang",
+            }, 3, false),
+            (null, "Special Thanks", new[] { "John Billingsley", "Wen-Yu Chang", "Our CTIN 489 Classmates" }, 1, false),
         };
-        static float CreditsRowHeight((string over, string role, string[] names, int columns) row) =>
+        static float CreditsRowHeight((string over, string role, string[] names, int columns, bool tightAfter) row) =>
             (row.over != null ? CreditsRoleHeight : 0) + CreditsRoleHeight + (row.columns > 1
                 ? Mathf.Ceil(row.names.Length / (float)row.columns) * CreditsSmallHeight : row.names.Length * CreditsNameHeight);
         bool creditsRoll;
@@ -37,9 +48,9 @@ namespace GoGhost.Duel
         {
             get
             {
-                float height = -CreditsGap;
-                foreach (var row in CreditRows) height += CreditsRowHeight(row) + CreditsGap;
-                return height;
+                float height = 0;
+                foreach (var row in CreditRows) height += CreditsRowHeight(row) + (row.tightAfter ? CreditsSubGap : CreditsGap);
+                return height + CreditsLogoHeight;
             }
         }
         // The logo lands as the last name fades at the top of the window.
@@ -89,8 +100,25 @@ namespace GoGhost.Duel
                         TextAlignmentOptions.CaplineLeft, true, -.5f);
                     y -= CreditsNameHeight;
                 }
-                y -= CreditsGap;
+                y -= row.tightAfter ? CreditsSubGap : CreditsGap;
             }
+            // School marks close the roll, left-aligned with the names above them.
+            float logoY = y - CreditsLogoHeight / 2;
+            void Logo(string name, string resource, float left, float width, float height, float yOffset = 0)
+            {
+                var tex = Resources.Load<Texture2D>("Title/" + resource);
+                if (tex == null) return;
+                var img = Rect(name, content, new Vector2(-550 + left + width / 2, logoY + yOffset), new Vector2(width, height))
+                    .gameObject.AddComponent<RawImage>();
+                img.texture = tex; img.color = Color.white; img.raycastTarget = false;
+            }
+            Logo("USC Games", "SplashUscGames", 0, 320, 55);
+            var divider = Rect("Credits divider", content, new Vector2(-550 + 320 + 55 + 1, logoY), new Vector2(2, 68))
+                .gameObject.AddComponent<Image>();
+            divider.sprite = StickmanSprites.Block;
+            divider.color = new Color(.96f, .96f, .94f, .28f);
+            divider.raycastTarget = false;
+            Logo("Berklee", "SplashBerklee", 320 + 55 + 2 + 55, 295, 80, -2);
             var roll = content.gameObject.AddComponent<CreditsRoller>();
             roll.StartAt = creditsAt + CreditsLead; roll.Speed = CreditsSpeed;
             roll.From = -CreditsWindowHeight / 2 - 60 - total / 2;

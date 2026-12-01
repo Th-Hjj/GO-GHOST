@@ -1,0 +1,548 @@
+fileFormatVersion: 2
+guid: b5020b83217b7004cadcf93ac6a3696c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3373286075499573155
+    second: SplashBerklee_0
+  - first:
+      213: 4994754806268683251
+    second: SplashBerklee_1
+  - first:
+      213: 4557751668103444180
+    second: SplashBerklee_2
+  - first:
+      213: 1042437402180718622
+    second: SplashBerklee_3
+  - first:
+      213: 8682101212159621891
+    second: SplashBerklee_4
+  - first:
+      213: -8109134951036885372
+    second: SplashBerklee_5
+  - first:
+      213: -4758369931210700992
+    second: SplashBerklee_6
+  - first:
+      213: -3481969400544590414
+    second: SplashBerklee_7
+  - first:
+      213: 5186378914506722244
+    second: SplashBerklee_8
+  - first:
+      213: -5900061798953526266
+    second: SplashBerklee_9
+  - first:
+      213: 3410530373840342694
+    second: SplashBerklee_10
+  - first:
+      213: 8819119307696653847
+    second: SplashBerklee_11
+  - first:
+      213: 6445723305488035356
+    second: SplashBerklee_12
+  - first:
+      213: 6083710826967182838
+    second: SplashBerklee_13
+  - first:
+      213: 9116301765003439511
+    second: SplashBerklee_14
+  - first:
+      213: -3552324404093698994
+    second: SplashBerklee_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SplashBerklee_0
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 164
+        width: 184
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d509310df2eaf21d0800000000000000
+      internalID: -3373286075499573155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_1
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 168
+        width: 45
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f3e1df680fe05540800000000000000
+      internalID: 4994754806268683251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_2
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 166
+        width: 96
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d6ffbf7ef2604f30800000000000000
+      internalID: 4557751668103444180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_3
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 168
+        width: 24
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1010915b4b777e00800000000000000
+      internalID: 1042437402180718622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_4
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 164
+        width: 163
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b33ce7d050d7870800000000000000
+      internalID: 8682101212159621891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_5
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 31
+        width: 216
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 486edbfd9b0967f80800000000000000
+      internalID: -8109134951036885372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_6
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 36
+        width: 24
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 047494c22cfd6fdb0800000000000000
+      internalID: -4758369931210700992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_7
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 36
+        width: 26
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b582c9474f8dafc0800000000000000
+      internalID: -3481969400544590414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_8
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 3
+        width: 273
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cbcfb5e428b9f740800000000000000
+      internalID: 5186378914506722244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_9
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 31
+        width: 87
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60cd580cd05ce1ea0800000000000000
+      internalID: -5900061798953526266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_10
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 34
+        width: 48
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ae0f642e43a45f20800000000000000
+      internalID: 3410530373840342694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_11
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 34
+        width: 113
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7164c0fd84ec36a70800000000000000
+      internalID: 8819119307696653847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_12
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 31
+        width: 133
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1e2218023fc37950800000000000000
+      internalID: 6445723305488035356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_13
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 114
+        width: 31
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fda395a3cead6450800000000000000
+      internalID: 6083710826967182838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_14
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 31
+        width: 106
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79deb40b72c938e70800000000000000
+      internalID: 9116301765003439511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SplashBerklee_15
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 36
+        width: 24
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4c3b0786cb93bec0800000000000000
+      internalID: -3552324404093698994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SplashBerklee_0: -3373286075499573155
+      SplashBerklee_1: 4994754806268683251
+      SplashBerklee_10: 3410530373840342694
+      SplashBerklee_11: 8819119307696653847
+      SplashBerklee_12: 6445723305488035356
+      SplashBerklee_13: 6083710826967182838
+      SplashBerklee_14: 9116301765003439511
+      SplashBerklee_15: -3552324404093698994
+      SplashBerklee_2: 4557751668103444180
+      SplashBerklee_3: 1042437402180718622
+      SplashBerklee_4: 8682101212159621891
+      SplashBerklee_5: -8109134951036885372
+      SplashBerklee_6: -4758369931210700992
+      SplashBerklee_7: -3481969400544590414
+      SplashBerklee_8: 5186378914506722244
+      SplashBerklee_9: -5900061798953526266
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

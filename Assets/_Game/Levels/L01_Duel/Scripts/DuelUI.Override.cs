@@ -214,7 +214,11 @@ namespace GoGhost.Duel
                     TextAlignmentOptions.Capline).GetComponent<SlabButton>().EnterDistance = 40;
                 x += w + gap;
             }
-            if (hold > 0 && !credits) BuildTitleBlocker();
+            if (hold > 0 && !credits)
+            {
+                BuildTitleSplash();
+                BuildTitleBlocker();
+            }
             pageEntering = entering;
         }
 

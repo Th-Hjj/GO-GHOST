@@ -1,5 +1,18 @@
 # GO GHOST slice implementation
 
+## 2026-11-30 — Custom USC Games & Berklee launch splash, updated Credits, and Week 15 Windows build
+
+- **School launch splash screen (`DuelUI.Title.cs`, `DuelUI.Override.cs`, `Resources/Title/SplashUscGames.png`, `SplashBerklee.png`):** Extracted crisp transparent-background official logos (`SplashUscGames.png` unpremultiplied from `Splashscreen_PS4.png`, `SplashBerklee.png` from white `Berklee College of Music` PNG; imported uncompressed with trilinear mipmaps and Clamp wrap). Built a silent `2.6 s` pure-black (`#000000`) launch splash preceding `TitleOpening` once per launch (after the first-install flashing-lights notice): `USC Games` (`440×76`) and `Berklee College of Music` (`406×110`) sit side by side around a `2×92` hairline with `76`-unit (`1×`) clear space each side (`1000`-unit centered lockup). Fades in `0.20–0.70 s`, holds `0.70–2.00 s`, fades out `2.00–2.50 s`, and hands off at `2.60 s` into `TitleOpening` with zero brightness jump. First click/key skips the splash into the opening; a second skips to the logo beat. Disabled Unity's default splash screen (`m_ShowUnitySplashScreen: 0`, `m_ShowUnitySplashLogo: 0` in `ProjectSettings.asset`).
+- **Updated Credits (`DuelUI.Credits.cs`):** Replaced placeholder playtesters and updated the night-sky roll (`95 px/s`, `120` section gap, `~27.7 s`) with `CTIN 489, Fall 2026` grouping `Instructor` (`Jung-Ho Sohn`) and `Student Assistant` (`Livia Tseng`, `44`-unit sub-gap), unified alphabetical `Playtesters` (21 Alpha & Beta names in a 7×3 grid; full last names pending confirmation for `Sarah`, `Sahil`, `Brandon`, `Steve` and the second `Ashley`), `Special Thanks` (`John Billingsley`, `Wen-Yu Chang`, `Our CTIN 489 Classmates`), and a left-aligned `USC Games | Berklee College of Music` closing mark before the title lands.
+- **Docs updated:** `AGENTS.md`, `CLAUDE.md`, `Docs/Game/UIDesign.md`.
+
+**Checks:**
+- Unity 6000.6.0f1 compiled with `0` errors (`compilationFailed=false`, `consoleErrors=0`).
+- Live Editor Play Mode captures visually verified: pure-black (`RGB(0,0,0)`) splash at full opacity (`alpha=1.00`, `windVol=0.000`), clean dismissal into rooftop opening (`hasSplash=False`, `windVol=0.300`) and landed title; live Credits roll verified `CTIN 489` Instructor/SA block, 3-column Playtesters grid, `Special Thanks` (`Our CTIN 489 Classmates` single-line fit), and closing school marks.
+- **Windows x64 Build (`StandaloneWindows64`):** `Succeeded`, `0` errors (`540` warnings), `28.6 s`, `215,738,113` bytes (`Builds/Week15-20261130/Windows/GO GHOST.exe`). Packaged via `Tools/package_player.py` with `PLAYTEST-README.txt` and `Licenses/` into `Builds/CTIN-489 - Week 15 Build - Thomas Walker - Windows.zip` (`84,408,489` bytes / `80.50 MB`, `228` files, `testzip` passed, x86-64 PE header verified, SHA-256 `5804526f74d60933072f8428130528078801e0ff1a5fa0062c4e483f1da3755d`). Cleaned `preloadedAssets` build residue via Editor API.
+
+**NOT TESTED / NOT OBSERVED:** Launching the packaged standalone `GO GHOST.exe` manually on Windows, full `Check Game Flow` smoke re-run, first-install Flashing-Lights notice → splash order, Reduce Flashing mode, and WebGL/macOS builds.
+
 ## 2026-11-30 — Tune Gunner Camo to -20% and clean up Draw Here placeholder
 
 - **Gunner Camo speed (`BossTactics.Platforms.cs`):** Tuned `CamoJumpSpeedScale` from `0.7f` (-30%) to `0.8f` (-20%: `Speed` 7.6, `JumpSpeed` 9.6, gravity/accel/braking × 0.64).

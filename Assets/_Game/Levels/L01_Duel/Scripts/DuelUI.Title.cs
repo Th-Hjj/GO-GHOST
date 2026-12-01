@@ -117,12 +117,16 @@ namespace GoGhost.Duel
                 }
                 titleWind = Loop("TitleWind"); titleHum = Loop("TitleHum");
             }
-            // In the opening the wind is there first and the hum comes up as the city lights.
+            // Stay silent through the school-logo splash; in the opening the wind enters first and the hum rises with the city.
             float wind = on ? 1 : 0, hum = on ? 1 : 0;
-            if (on && TitleOpening && !titleOpenPlain)
+            if (on && TitleOpening)
             {
                 float t = TitleOpenAt;
-                wind = Mathf.Clamp01(t / 1.6f); hum = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.8f, t));
+                if (t < 0) wind = hum = 0;
+                else if (!titleOpenPlain)
+                {
+                    wind = Mathf.Clamp01(t / 1.6f); hum = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.8f, t));
+                }
                 titleWindLevel = Mathf.Min(titleWindLevel, wind); titleHumLevel = Mathf.Min(titleHumLevel, hum);
             }
             // A launch's long first frame must not carry the loops straight to full.
@@ -153,7 +157,8 @@ namespace GoGhost.Duel
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetTitleOpening() => titleOpened = false;
 
-        // Seconds from the start: the logo lands, the opening is over, and the plain fade under Reduce Flashing.
+        // Seconds for the USC Games / Berklee splash before the title opening begins, then the opening's own beats.
+        const float TitleSplashDuration = 2.6f, TitleSplashIn = .20f, TitleSplashHold = .70f, TitleSplashOut = 2.00f, TitleSplashDone = 2.50f;
         const float TitleLogoBeat = 4.2f, TitleOpeningEnd = 5f, TitlePlainBeat = 1f;
         // Plate columns bounding the building groups, and when each lights: the ends first, the tower last.
         static readonly float[] TitleCityGroups = { 716, 765, 851, 890, 949, 992 };
@@ -166,7 +171,8 @@ namespace GoGhost.Duel
         // A launch's first frames are long. The opening waits in the dark until they run evenly.
         int titleOpenSteady;
         float titleOpenWaited;
-        GameObject titleBlocker;
+        GameObject titleBlocker, titleSplash;
+        CanvasGroup titleSplashMarks;
         RawImage[] titleTint, titleUnlit;
         Color[] titleTintBase, titleBodyBase;
         Image[] titleBody, titleStars, titleLamps;
@@ -184,7 +190,8 @@ namespace GoGhost.Duel
             if (TitleOpening)
             {
                 // Rebuilt part-way: carry on while the page's entrance still counts, otherwise finish at once.
-                if (pageEntering && TitleOpenAt < TitleOpenBeat) return TitleOpenBeat;
+                if (pageEntering && TitleOpenAt < TitleOpenBeat)
+                    return Mathf.Max(0, (float)(titleOpenFrom + TitleOpenBeat - OvMotion.Born));
                 double done = now - TitleOpeningEnd - titleOpenFrom;
                 titleOpenFrom = -1; titleBreathFrom += done; titleBeaconFrom += done;
                 return 0;
@@ -192,10 +199,55 @@ namespace GoGhost.Duel
             if (titleOpened || overlay != OverlayPage.None || !pageEntering || game.Phase != DuelPhase.Menu) return 0;
             titleOpened = true;
             titleOpenPlain = GameSettings.ReduceFlashing;
-            titleOpenFrom = System.Math.Max(now, OvMotion.EntranceStart);
+            // The opening clock starts negative while the school-logo splash plays, then crosses zero into the night sky.
+            titleOpenFrom = System.Math.Max(now, OvMotion.EntranceStart) + TitleSplashDuration;
             titleBreathFrom = titleOpenFrom + TitleOpeningEnd; titleBeaconFrom = titleOpenFrom + 3.75;
             titleOpenSteady = 0; titleOpenWaited = 0; titleOpenHeard = 0;
-            return TitleOpenBeat;
+            return TitleSplashDuration + TitleOpenBeat;
+        }
+
+        // School splash on launch: USC Games and Berklee College of Music on solid Ink before the rooftop lights up.
+        void BuildTitleSplash()
+        {
+            titleSplash = null; titleSplashMarks = null;
+            if (!TitleOpening || TitleOpenAt + TitleSplashDuration >= TitleSplashDone) return;
+            var root = Rect("School splash", page, Vector2.zero, Vector2.zero);
+            root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.sizeDelta = Vector2.zero;
+            OvFill(root, Color.black);
+            var stage = Rect("Marks", root, Vector2.zero, new Vector2(1600, 900));
+            titleSplashMarks = stage.gameObject.AddComponent<CanvasGroup>();
+            titleSplashMarks.alpha = 0;
+            titleSplashMarks.interactable = titleSplashMarks.blocksRaycasts = false;
+
+            void Mark(string name, string resource, Vector2 point, Vector2 size)
+            {
+                var tex = Resources.Load<Texture2D>("Title/" + resource);
+                if (tex == null) return;
+                var img = Rect(name, stage, point, size).gameObject.AddComponent<RawImage>();
+                img.texture = tex; img.color = Color.white; img.raycastTarget = false;
+            }
+
+            // Side-by-side optical lockup centered in the 1600x900 frame (76-unit 1x clear space each side of the hairline).
+            Mark("USC Games", "SplashUscGames", new Vector2(-280, 0), new Vector2(440, 76));
+            var divider = Rect("Divider", stage, new Vector2(17, 0), new Vector2(2, 92)).gameObject.AddComponent<Image>();
+            divider.sprite = StickmanSprites.Block;
+            divider.color = new Color(.96f, .96f, .94f, .24f);
+            divider.raycastTarget = false;
+            Mark("Berklee", "SplashBerklee", new Vector2(297, -3), new Vector2(406, 110));
+            titleSplash = root.gameObject;
+        }
+
+        void UpdateTitleSplash(float splashAt)
+        {
+            if (titleSplash == null) return;
+            if (splashAt >= TitleSplashDone)
+            {
+                Destroy(titleSplash); titleSplash = null; titleSplashMarks = null;
+                return;
+            }
+            float fadeIn = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(TitleSplashIn, TitleSplashHold, splashAt));
+            float fadeOut = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(TitleSplashOut, TitleSplashDone, splashAt));
+            titleSplashMarks.alpha = Mathf.Min(fadeIn, fadeOut);
         }
 
         // Nothing under the dark can be pressed; any key or click jumps to the logo instead.
@@ -227,8 +279,10 @@ namespace GoGhost.Duel
         // The core's level while the opening holds it, 0 to 1, or -1 when it breathes by itself.
         float TitleIgnition()
         {
-            if (!TitleOpening || titleOpenPlain) return -1;
+            if (!TitleOpening) return -1;
             float t = TitleOpenAt;
+            if (t < 0) return 0;
+            if (titleOpenPlain) return -1;
             // One even rise. Three steps were tried first and read as dropped frames, not as a light coming on.
             return Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.4f, 1, t));
         }
@@ -260,16 +314,28 @@ namespace GoGhost.Duel
                 titleOpenSteady = frame < .05f ? titleOpenSteady + 1 : 0;
                 titleOpenWaited += frame;
                 if (titleOpenWaited > 4) titleOpenSteady = 3;
-                if (TitleOpenAt > 0) JumpTitleOpening(-TitleOpenAt);
+                float splashClock = TitleOpenAt + TitleSplashDuration;
+                if (splashClock > 0) JumpTitleOpening(-splashClock);
             }
             float t = TitleOpenAt;
-            if (t > 0 && t < TitleOpenBeat && TitleSkipPressed())
+            float splashAt = t + TitleSplashDuration;
+            if (splashAt > .15f && t < TitleOpenBeat && TitleSkipPressed())
             {
-                JumpTitleOpening(TitleOpenBeat - t);
-                t = TitleOpenBeat;
-                // The cues that were jumped over stay silent; only the logo is heard.
-                titleOpenHeard = TitleOpenBeat - .001f;
+                if (t < 0)
+                {
+                    // Clicking or pressing a key during the splash moves straight into the rooftop opening.
+                    JumpTitleOpening(-t);
+                    t = 0; splashAt = TitleSplashDuration;
+                }
+                else
+                {
+                    JumpTitleOpening(TitleOpenBeat - t);
+                    t = TitleOpenBeat;
+                    // The cues that were jumped over stay silent; only the logo is heard.
+                    titleOpenHeard = TitleOpenBeat - .001f;
+                }
             }
+            UpdateTitleSplash(splashAt);
             if (!titleOpenPlain)
             {
                 bool Reached(float at) => titleOpenHeard < at && t >= at;

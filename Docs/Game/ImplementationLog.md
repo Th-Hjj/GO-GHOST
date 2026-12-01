@@ -1,5 +1,15 @@
 # GO GHOST slice implementation
 
+## 2026-11-30 — Fix Gunner Camo relocation stalls and in-place reappearance
+
+Diagnosed and fixed two defects introduced by scaling only horizontal speed in `camoJumpMotion` + adding a multi-step `TryRoute` fallback:
+- **Root cause:** Scaling horizontal speed alone (`9.5 → 6.65`) at full gravity cut single-jump horizontal reach below Wave 1's side-to-center bridge gap (all 6 center-bridge links returned unreachable), forcing `BeginPlatformBlink` into multi-step `TryRoute` fallbacks. Five of those fallback paths (`P2→P1`, `P3→P1`, `P3→P2`, `P7→P1`, `P7→P4`) failed immediately at launch (`launch revalidation rejected` within the motor's `.07` walk stop tolerance), causing Gunner to vanish and immediately reappear in place; remaining multi-step climbs took 2.2–2.8 s while invisible.
+- **Fix (`BossTactics.Platforms.cs`, `BossMotor2D.cs`):** Time-scaled `camoJumpMotion` consistently by `0.7×` (`Speed` `6.65`, `JumpSpeed` `8.4`, `GravityScale`/`Acceleration`/`Braking` × `0.49`) and applied `TraversalProfile.GravityScale` in `BossMotor2D.FixedUpdate()` (restored to `Profile.GravityScale` on `Brake()` / `ClearRoute()` / `Stop()`). Removed the multi-step `TryRoute` fallback from `BeginPlatformBlink`, added 3-offset safe landing checks (`TryCamoPlatformTarget`), and validated a `.08`-unit early-launch pullback in `TryPlatformRoute` so `ValidateStep` does not reject after the approach walk.
+
+**Checks:** Unity 6000.6.0f1 compiled with 0 errors and 0 console errors. Full 7×7 Wave 1 Play Mode execution matrix passed **10 / 10** reachable platform pairs with **0** failures, all **6** center-bridge links (`P2↔P7`, `P5↔P7`, `P3→P7`, `P6→P7`) restored, durations `0.73 s` (1-tier hop) to `1.99–2.36 s` (center-bridge hop), and `Rigidbody2D.gravityScale` restored to `3.0` after every jump. Live Wave 1 combat observation verified 2 consecutive live Camo relocations (`P7→P5` in `2.21 s`, `moved=8.2`; `P5→P6` in `0.87 s`, `moved=3.2`) with 0 failed or in-place blinks.
+
+**NOT TESTED / NOT OBSERVED:** Bonus Wave 5-platform Camo matrix, human combat feel/balance, full Check Game Flow re-run, and standalone/WebGL build.
+
 ## 2026-11-30 — Body Configuration first-entry tutorial line
 
 Added `Handler/TutorialEditorIntro` (“This is where you configure your body.”) when entering **Body Configuration** (the rule editor) for the first time with Tutorial On:

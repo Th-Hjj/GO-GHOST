@@ -135,14 +135,15 @@ namespace GoGhost.Duel
             move = Mathf.Clamp(direction, -1f, 1f);
             speedScale = Mathf.Max(0f, speed) / Mathf.Max(.01f, Profile.Speed);
         }
-        public void Brake() { route = null; routeMotion = null; stepping = false; BrakeMotion(); }
+        public void Brake() { route = null; routeMotion = null; stepping = false; BrakeMotion(); RestoreGravity(); }
         public void HoldHorizontal()
         {
             Brake();
             if (body != null) body.linearVelocity = new Vector2(0, body.linearVelocity.y);
         }
-        public void ClearRoute() { route = null; routeMotion = null; launched = leftGround = false; BrakeMotion(); }
+        public void ClearRoute() { route = null; routeMotion = null; launched = leftGround = false; BrakeMotion(); RestoreGravity(); }
         void BrakeMotion() { move = 0; speedScale = 1; }
+        void RestoreGravity() { if (body != null && Profile != null) body.gravityScale = Profile.GravityScale; }
         public bool TryJump()
         {
             if (!enabledCombat || !Grounded || DashActive || jumpRequested || Profile == null) return false;
@@ -334,6 +335,7 @@ namespace GoGhost.Duel
                 footing.TakeOff(Time.fixedTime);
             }
             var motion=TraversalProfile;
+            body.gravityScale = motion.GravityScale;
             float travelScale = Grounded ? speedScale : Mathf.Min(1f, speedScale);
             float horizontal = dropping ? dropHorizontal : StepHorizontal(body.linearVelocity.x, move * motion.Speed * travelScale, Grounded, motion, dt);
             if(dropping&&fixedDropLanding)
@@ -349,7 +351,7 @@ namespace GoGhost.Duel
                 horizontal = Mathf.Clamp(horizontal, -stepRemaining / dt, stepRemaining / dt);
             }
             // Sweep uses the same full box and one-way rule as navigation, and preserves ordinary gravity.
-            Vector2 next = here + new Vector2(horizontal, vertical + Physics2D.gravity.y * Profile.GravityScale * dt) * dt;
+            Vector2 next = here + new Vector2(horizontal, vertical + Physics2D.gravity.y * motion.GravityScale * dt) * dt;
             if (navigation != null && !navigation.SweepTraversal(here, next, Size, out var hit, out _)
                 && Mathf.Abs(hit.normal.x) > .5f)
                 horizontal = Mathf.Sign(horizontal) * Mathf.Min(Mathf.Abs(horizontal), Mathf.Max(0, hit.distance - .015f) / dt);

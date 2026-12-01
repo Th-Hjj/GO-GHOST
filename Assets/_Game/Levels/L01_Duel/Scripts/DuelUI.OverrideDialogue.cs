@@ -156,15 +156,15 @@ namespace GoGhost.Duel
             // Until the first mark, a ghost face is drawn inside the head to show that it is a canvas.
             var guide = Rect("DrawGuide", face, Vector2.zero, new Vector2(490, 490)).gameObject.AddComponent<DrawGuide>();
             guide.Appearance = game.Appearance; guide.raycastTarget = false;
-            guide.color = Color.Lerp(Color.black, OverridePalette.Text, .58f); guide.Brush = OverridePalette.Text;
+            guide.color = Color.Lerp(Color.black, OverridePalette.Text, .58f); guide.Brush = OverridePalette.Signal;
             face.gameObject.AddComponent<CharacterFaceCanvas>().Initialize(game.Appearance, () => game.Paused || OverlayOpen);
             OvArrive(face, Vector2.zero, 2);
-            // Plain monospace placeholder inside the lower face interior (matching "Enter Your Name"); fades out on first stroke.
+            // Unboxed Override display-italic prompt inside the lower face interior; breathes gently until first stroke.
             if (!game.Appearance.DrawingGuideDismissed)
             {
-                var prompt = Text("Draw Here", face, new Vector2(0, -162), new Vector2(220, 32), 20, TextAlignmentOptions.Center, OvDialogueFont());
+                var prompt = OvText("Draw Here", face, new Vector2(0, -162), new Vector2(240, 36), 28, OverridePalette.Text, TextAlignmentOptions.Capline, false, 1);
                 prompt.name = "DrawPrompt";
-                prompt.color = OverridePalette.TextDim;
+                prompt.characterSpacing = 2;
                 prompt.raycastTarget = false;
                 prompt.gameObject.AddComponent<DrawPromptFade>().Appearance = game.Appearance;
             }

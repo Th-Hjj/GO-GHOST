@@ -3,7 +3,7 @@
 ## 2026-11-30 — Tune Gunner Camo to -20% and clean up Draw Here placeholder
 
 - **Gunner Camo speed (`BossTactics.Platforms.cs`):** Tuned `CamoJumpSpeedScale` from `0.7f` (-30%) to `0.8f` (-20%: `Speed` 7.6, `JumpSpeed` 9.6, gravity/accel/braking × 0.64).
-- **Who Are You `Draw Here` (`DuelUI.OverrideDialogue.cs`):** Replaced the rim-docked slanted `SurfaceHover` / `SignalText` tag with a plain monospace `Draw Here` placeholder (`JetBrains Mono`, `TextDim`, 20 pt, no slab, matching `Enter Your Name`) centered inside the lower interior of the head circle (`y = -162`), keeping `DrawPromptFade` fade-out on first stroke and hide on Upload scan.
+- **Who Are You `Draw Here` (`DuelUI.OverrideDialogue.cs`, `OverrideGraphics.cs`):** Replaced the rim-docked slanted tag with an unboxed display-italic `DRAW HERE` prompt (`Barlow Condensed Italic`, `Text`, 28 pt, `y = -162`) inside the lower face interior with a gentle 1.6 s breathing alpha pulse (`0.42 ↔ 0.95`, steady under Reduce Flashing; fades over .18 s on first stroke), and switched `DrawGuide`'s travelling brush ring to Signal pink.
 
 **Checks:** Compiled cleanly in Unity 6000.6.0f1 (`compilationFailed=false`, `consoleErrors=0`). NOT TESTED: visual capture of the revised `Draw Here` placement, live -20% Camo timing matrix, full Check Game Flow re-run, standalone/WebGL build.
 

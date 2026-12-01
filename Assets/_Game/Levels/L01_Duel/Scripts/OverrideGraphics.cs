@@ -914,26 +914,35 @@ namespace GoGhost.Duel
         }
     }
 
-    // Fades out the character-creation "Draw Here" tag as soon as the player makes their first mark.
+    // Gently pulses the character-creation "Draw Here" prompt while untouched, then fades out on the first mark.
     public sealed class DrawPromptFade : MonoBehaviour
     {
         public CharacterAppearance Appearance;
         CanvasGroup group;
-        const float FadeSeconds = .18f;
+        float pulseClock;
+        const float FadeSeconds = .18f, PulsePeriod = 1.6f;
 
         void OnEnable()
         {
             if (!TryGetComponent(out group)) group = gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
+            pulseClock = 0;
             if (Appearance != null && Appearance.DrawingGuideDismissed) gameObject.SetActive(false);
         }
 
         void Update()
         {
-            if (Appearance == null || !Appearance.DrawingGuideDismissed) return;
-            if (TryGetComponent(out Arrive arrive) && arrive.enabled) arrive.enabled = false;
-            group.alpha = Mathf.MoveTowards(group.alpha, 0, Time.unscaledDeltaTime / FadeSeconds);
-            if (group.alpha <= 0) gameObject.SetActive(false);
+            if (Appearance != null && Appearance.DrawingGuideDismissed)
+            {
+                if (TryGetComponent(out Arrive arrive) && arrive.enabled) arrive.enabled = false;
+                group.alpha = Mathf.MoveTowards(group.alpha, 0, Time.unscaledDeltaTime / FadeSeconds);
+                if (group.alpha <= 0) gameObject.SetActive(false);
+                return;
+            }
+            if (GameSettings.ReduceFlashing) { group.alpha = .85f; return; }
+            pulseClock += Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+            float wave = .5f + .5f * Mathf.Cos(pulseClock * Mathf.PI * 2f / PulsePeriod);
+            group.alpha = Mathf.Lerp(.42f, .95f, wave);
         }
     }
 

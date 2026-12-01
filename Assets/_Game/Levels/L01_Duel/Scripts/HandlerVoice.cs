@@ -8,12 +8,12 @@ using UnityEngine;
 
 namespace GoGhost.Duel
 {
-    internal enum TutorialFocus { None, Body, Rules, Example, AddRule, Condition, Action, Relation, Pick, Confirm, TargetProfile, TestLoadout, EnterTestRoom, StartMission }
+    internal enum TutorialFocus { None, Body, Rules, Example, AddRule, EditorIntro, Condition, Action, Relation, Pick, Confirm, TargetProfile, TestLoadout, EnterTestRoom, StartMission }
 
     public sealed class HandlerVoice : MonoBehaviour
     {
         AudioSource speaker;
-        bool tutorialActive, editorExplained, confirmSpoken;
+        bool tutorialActive, editorIntroSpoken, editorExplained, confirmSpoken;
         bool readingRuleDescription, confirmAfterDescription, draftComplete;
         // A tutorial line that waits for the description of the card the player has just picked.
         string lineAfterDescription;
@@ -72,6 +72,7 @@ namespace GoGhost.Duel
                     "Handler/TutorialIntro8" => TutorialFocus.Rules,
                     "Handler/TutorialIntroJump" or "Handler/TutorialIntroAssist" => TutorialFocus.Example,
                     "Handler/TutorialIntro9" => TutorialFocus.AddRule,
+                    "Handler/TutorialEditorIntro" => TutorialFocus.EditorIntro,
                     "Handler/TutorialEditorCondition" => TutorialFocus.Condition,
                     "Handler/TutorialEditorAction" => TutorialFocus.Action,
                     "Handler/TutorialEditorRelation" => TutorialFocus.Relation,
@@ -145,7 +146,7 @@ namespace GoGhost.Duel
         {
             speaker.volume = VoiceStudioCatalog.Current.Volume(false) * GameSettings.VoiceScale;
             tutorialActive = true;
-            editorExplained = confirmSpoken = false;
+            editorIntroSpoken = editorExplained = confirmSpoken = false;
             Focus = TutorialFocus.None;
             // Every player hears the same recorded greeting.
             SpeakDialogue("Handler/Greeting");
@@ -156,9 +157,16 @@ namespace GoGhost.Duel
         internal void RuleEditorOpened()
         {
             if (Focus != TutorialFocus.AddRule) return;
-            if (editorExplained) Focus = TutorialFocus.Pick;
+            if (editorExplained) { Focus = TutorialFocus.Pick; return; }
+            if (!editorIntroSpoken)
+            {
+                editorIntroSpoken = true;
+                SpeakDialogue("Handler/TutorialEditorIntro", () => SpeakDialogue("Handler/TutorialEditorCondition"));
+                StartCoroutine(AutoAdvance(dialogueId));
+                return;
+            }
             // The editor is taught by doing: each line waits for the choice it describes.
-            else SpeakDialogue("Handler/TutorialEditorCondition");
+            SpeakDialogue("Handler/TutorialEditorCondition");
         }
 
         void QueueTutorialLine(string key)
@@ -243,7 +251,7 @@ namespace GoGhost.Duel
                 readingRuleDescription = false;
                 speaker.Stop();
             }
-            if (Focus is not (TutorialFocus.Condition or TutorialFocus.Action or TutorialFocus.Relation
+            if (Focus is not (TutorialFocus.EditorIntro or TutorialFocus.Condition or TutorialFocus.Action or TutorialFocus.Relation
                 or TutorialFocus.Pick or TutorialFocus.Confirm)) return;
             EndTutorialPage();
             if (!installed)
@@ -470,6 +478,7 @@ namespace GoGhost.Duel
             interruptedClip = null;
             dialogueStartsAt = 0;
             tutorialActive = false;
+            editorIntroSpoken = editorExplained = confirmSpoken = false;
             Focus = TutorialFocus.None;
             PendingDialogue = null;
             afterDialogue = null;

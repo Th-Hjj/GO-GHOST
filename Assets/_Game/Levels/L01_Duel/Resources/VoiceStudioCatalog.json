@@ -293,6 +293,13 @@
       "transcribed": false
     },
     {
+      "key": "Handler/TutorialEditorIntro",
+      "label": "H11 · Body Configuration introduction",
+      "text": "This is where you configure your body.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
       "key": "Handler/TutorialEditorCondition",
       "label": "H12 · Condition area",
       "text": "A condition tells me when to act.",

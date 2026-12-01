@@ -1,5 +1,15 @@
 # GO GHOST slice implementation
 
+## 2026-11-30 — Body Configuration first-entry tutorial line
+
+Added `Handler/TutorialEditorIntro` (“This is where you configure your body.”) when entering **Body Configuration** (the rule editor) for the first time with Tutorial On:
+- Synthesized with Kokoro Heart (`1.05×`) + Happy v0.8 stereo master (`Tools/VoiceStudio/audio.py`, `Tools/render_happy_voice.py`) to `Assets/_Game/Levels/L01_Duel/Resources/Handler/TutorialEditorIntro.wav` (24 kHz stereo PCM16, 2.50 s) and registered in `VoiceStudioCatalog.json` (`locked: false`).
+- Added `TutorialFocus.EditorIntro` and `editorIntroSpoken` in `HandlerVoice.cs` (and included `EditorIntro` in `DuelUI.Progression.cs`'s `explainingEditor` guard): plays once on first entry, auto-advances into `Handler/TutorialEditorCondition` (click advances sooner), and does not repeat if the player cancels and re-opens.
+
+**Checks:** Unity 6000.6.0f1 imported `TutorialEditorIntro.wav` (with `.meta`) and compiled with 0 console errors. Focused Play Mode verification (isolated save storage) confirmed `Resources.Load<AudioClip>("Handler/TutorialEditorIntro")` (2ch, 2.50 s), first entry playing `"This is where you configure your body."` with `Focus=EditorIntro` (visually reviewed via capture), auto-advance into `Condition` (`"A condition tells me when to act."`), and Cancel → re-open skipping `EditorIntro` directly into `Condition`.
+
+**NOT TESTED / NOT OBSERVED:** audio playback listened by ear, Voice Studio audition UI, Save/Continue resuming mid-tutorial, full Check Game Flow, and standalone/WebGL build.
+
 ## 2026-11-30 — Beta playtest fixes (9 approved RC items)
 
 Implemented the nine Beta Playtest fixes approved by Thomas for Release Candidate preparation (headshot criticals, Credits updates/logos and Efe Inan's final music pack remain deferred):

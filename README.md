@@ -1,4 +1,8 @@
-# Controls
+# GO GHOST
+
+A single-player 2D boss-fight game built in Unity where you choose what to control manually and what to automate with Condition-Action rules.
+
+## Controls
 
 | Control | Action |
 | --- | --- |
@@ -7,9 +11,7 @@
 | Space | Jump |
 | S | Drop through a platform |
 | Left Shift | Dodge |
-| Left mouse | Fire |
-| Right mouse | Rapidly fire |
+| Left click | Fire |
+| Right click | Rapid fire |
 | R | Reload |
 | Esc | Menu |
-
-Every control except aiming with the mouse and S can be changed in Key Bindings.

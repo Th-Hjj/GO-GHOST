@@ -17,6 +17,20 @@ The title changes compiled in Unity. An in-progress game flow check ended on a C
 - **Press brought part of the way back:** Thomas asked for the darkened press to return some of the way, not to the original. Its contacts now sit under about 3.8 kHz (first version 5.2, darkened 2.6); energy above 3 kHz is −30.5 dB of the cue (−27.5 and −35.7). Level .55 for the same −17.5 dB. Not heard here.
 - **NOT TESTED:** select, Confirm, remove, the countdown and a mission clear were not triggered from their own controls in Play Mode. Nothing was heard here: the sounds and their levels have not been judged by ear, alone or against the music. No build.
 
+## 2026-12-08 — Voice volume check
+
+Three Happy lines are registered as `Handler/VoiceCheckMic`, `VoiceCheckHello` and `VoiceCheckLoud`, with 24 kHz stereo recordings and independent Voice Studio recipes. Each joins separately synthesized Heart pieces at 1.05× with a set pause and a lengthened ending, then the saved Happy master; pitch is the synthesizer's. Letting go of the Voice bar in Settings plays the next of the three at the new level on a source of its own that ignores the listener pause. No dialogue box opens. It is skipped at zero and while a story line is audible, and leaving Settings stops it.
+
+Unity compiled and imported the three clips as stereo. In Play Mode from the title, simulated releases on the Voice bar played Mic, Hello and Loud in turn at volumes 0.70 and 0.50 for levels 7 and 5; Back stopped the playing line by the next frame. Voice was restored to 10. The audio was not listened to in the game by the author of this entry; Thomas approved the three takes as files. The menu over a paused fight, the skip while a story line plays, a real pointer drag, the lines in Voice Studio's list and a standalone build are NOT TESTED.
+
+## 2026-12-08 — Settings page revision
+
+Rebuilt the Settings page after the approved S1 mockup. Rows are slabs under the group headings Audio, Controls, Display, Accessibility and Difficulty, and light under the pointer. Each volume is one draggable bar of ten cells with zero at its left end; a drag no longer rebuilds the page and saves on release. Resolution opens a list of up to seven sizes in the display's own shape and applies the one picked. Difficulty is three slabs; locked, they are drawn dark. Key Bindings, the flashing-lights notice and the New Game pages are unchanged.
+
+Unity compiled. In Play Mode from the title, the page was captured at 2560×1440 with the list closed and open. A simulated press at 60% of the Music bar set Music to 6; it was restored to 10. Dragging with a real pointer, row hover, the locked Difficulty state, the page opened from the menu in a fight, and resolution switching in a standalone player are NOT TESTED. Check Game Flow was not run.
+
+Follow-up the same day, after Thomas found the list too square and the page too white: filled volume cells rest grey and turn white only on the hovered row. The resolution list went through an upright Signal box, a Neutral slab and arrows, all rejected; he chose option B of S2 on the canvas: no panel, the rest of the right column dimmed, and the sizes alone in a straight column under the chip. Unity compiled and the open list was captured from the title at 2560×1440. The hover change on the bars is NOT TESTED with a real pointer.
+
 ## 2026-12-08 — Final soundtrack mix
 
 The title theme enters on the logo. At normal Music volume, the wind settles to 0.048 and the hum to 0.022 on the Effects channel. Gunner plays Boss Theme 2 variation 3 and Swordsman keeps Boss Theme 1. Mission 3 starts its one-shot on the planted charge. The accent at 8.2–8.9 s meets the second EMP, and the tail ends at 14.3 s. Both phase-two countdown paths start the 111-second final recording.
@@ -42,6 +56,10 @@ Unity 6000.6.0f1 compiled. A Play Mode fixture fired the revolver prefab at a ta
 All targets with a headshot zone now use a 0.25-unit radius around the animated head. The previous radius followed the visible disc (0.207 on Swordsman). Torso height still follows the visible neck. The shared headshot cue uses the approved preview's original hit and a metallic strike 30 ms later.
 
 Unity recompiled the runtime assembly. The compiled collider setup assigns 0.25, and the pose update preserves it. With the 0.125-radius bullet, the preview's trajectory 0.3535 units above the head centre falls inside the new contact distance (0.375). The generated WAV matches the approved audition byte for byte. No new Play Mode run or player build.
+
+## 2026-12-08 — Player revolver sound
+
+Thomas selected the player shot from the isolated audio comparison. Both player fire modes use the new 150 ms clip through the existing shot slot in the arena and combat prefab. The WAV matches the approved audition after removing playback padding and restoring the in-game level. Unity imported the clip and the Test Room resolved the new asset. End-to-end manual and rapid playback were not verified before the test was stopped.
 
 ## 2026-12-08 — Revolver headshot criticals
 

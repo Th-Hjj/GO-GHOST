@@ -230,6 +230,24 @@
       "locked": false
     },
     {
+      "key": "Handler/VoiceCheckMic",
+      "label": "Settings · Voice volume check 1",
+      "text": "Mic test...... Mic test.",
+      "locked": false
+    },
+    {
+      "key": "Handler/VoiceCheckHello",
+      "label": "Settings · Voice volume check 2",
+      "text": "Hello? Can you hear me.",
+      "locked": false
+    },
+    {
+      "key": "Handler/VoiceCheckLoud",
+      "label": "Settings · Voice volume check 3",
+      "text": "Is this loud enough?",
+      "locked": false
+    },
+    {
       "key": "Handler/TutorialIntro",
       "label": "Configuration introduction 1",
       "text": "I know you must be confused, but don't worry.",

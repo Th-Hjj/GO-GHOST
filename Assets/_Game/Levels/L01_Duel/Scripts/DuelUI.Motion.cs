@@ -36,7 +36,14 @@ namespace GoGhost.Duel
         float addTop = float.NaN, addTopNow = float.NaN, bracketLink = float.NaN;
 
         AudioSource uiAudio;
-        AudioClip uiHover, uiClick, uiCount;
+        // The Relay set (Thomas, 2026-12-08). Levels come from Tools/make_ui_sfx.py: the loudest 50 ms of each cue
+        // is brought to a measured target, so changing one number here changes one cue.
+        internal enum UiCue { Hover, Press, Select, Commit, Remove, Count }
+        static readonly string[] UiCueClips = { "UiHover", "UiClick", "UiSelect", "UiCommit", "UiRemove", "UiCount" };
+        static readonly float[] UiCueLevels = { .28f, .55f, .37f, .44f, .38f, .48f };
+        // On Confirm the solenoid lands 45 ms into its cue, as the two cards meet.
+        internal const float UiCommitLead = .045f;
+        readonly AudioClip[] uiCues = new AudioClip[UiCueClips.Length];
         // The number last announced, so a rebuilt HUD does not announce it again.
         int countCue = -1;
         float uiHoverAt;
@@ -307,9 +314,7 @@ namespace GoGhost.Duel
             uiAudio.playOnAwake = false; uiAudio.spatialBlend = 0;
             // Pause silences the fight, not the menu the player is using.
             uiAudio.ignoreListenerPause = true;
-            uiHover = Resources.Load<AudioClip>("UiSfx/UiHover");
-            uiClick = Resources.Load<AudioClip>("UiSfx/UiClick");
-            uiCount = Resources.Load<AudioClip>("UiSfx/UiCount");
+            for (int i = 0; i < uiCues.Length; i++) uiCues[i] = Resources.Load<AudioClip>("UiSfx/" + UiCueClips[i]);
         }
 
         internal void PlayUiHover()
@@ -317,20 +322,21 @@ namespace GoGhost.Duel
             // A rebuilt page puts a new control under a pointer that has not moved.
             if (Time.unscaledTime - pageBuiltAt < .15f || Time.unscaledTime - uiHoverAt < .05f || wipePending) return;
             uiHoverAt = Time.unscaledTime;
-            PlayUi(false);
+            PlayUi(UiCue.Hover);
         }
 
-        internal void PlayUiClick() => PlayUi(true);
+        internal void PlayUiClick() => PlayUi(UiCue.Press);
 
-        void PlayUi(bool click)
+        // replacesPress: the control's own press cue started this frame; this cue is heard in its place.
+        internal void PlayUi(UiCue cue, bool replacesPress = false)
         {
             LoadUiAudio();
-            var clip = click ? uiClick : uiHover;
-            if (clip != null) uiAudio.PlayOneShot(clip, (click ? .55f : .32f) * GameSettings.EffectsScale);
+            if (replacesPress) uiAudio.Stop();
+            var clip = uiCues[(int)cue];
+            if (clip != null) uiAudio.PlayOneShot(clip, UiCueLevels[(int)cue] * GameSettings.EffectsScale);
         }
 
         // The countdown is heard as three identical cues, on 3, 2 and 1 (Thomas, 2026-11-15). The start has none.
-        // UiSfx/UiCount is glass_001 from Kenney's Interface Sounds (CC0). Without it the click stands in.
         void UpdateCountdownCue()
         {
             if (game.Phase == DuelPhase.Prepare)
@@ -338,9 +344,7 @@ namespace GoGhost.Duel
                 int count = Mathf.CeilToInt(game.PreparationRemaining);
                 if (count == countCue || count < 1) return;
                 countCue = count;
-                LoadUiAudio();
-                var clip = uiCount != null ? uiCount : uiClick;
-                if (clip != null) uiAudio.PlayOneShot(clip, .55f * GameSettings.EffectsScale);
+                PlayUi(UiCue.Count);
                 return;
             }
             countCue = -1;

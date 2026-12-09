@@ -312,6 +312,7 @@ namespace GoGhost.Duel
             if (row == displayedRules.Count) Show();
             else
             {
+                PlayUi(UiCue.Remove, true);
                 LeaveRemovedCard(row);
                 game.EditLoadout(d => { displayedRules.RemoveAt(row); WriteRuleOrder(d); }, "remove");
             }

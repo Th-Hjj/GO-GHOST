@@ -1,5 +1,13 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Relay interface sounds
+
+- **Asked:** a more unified sound style, the interface first. Thomas auditioned three synthesized sets (Relay, Carrier, Core) for eight moments against the current cues, chose Relay for everything except defeat, and asked for the levels to be set as well.
+- **Changed:** `Tools/make_ui_sfx.py` now writes seven Relay cues to `Resources/UiSfx` and prints each cue's gain. `DuelUI.Motion.cs` holds the cues and their levels in one table. Options play `UiSelect` in place of the press, Confirm plays `UiCommit` so that it lands as the cards meet, removing a rule plays `UiRemove`, and the countdown plays `UiCount`. `SfxSet` loads `UiCleared` for `Sfx.Victory` at .46 and keeps the serialized clip as a fallback. `UiCount.ogg` (Kenney `glass_001`) is deleted. The defeat cue is unchanged.
+- **Levels:** set by measurement, not by ear. Loudest 50 ms at game gain, dB full scale: hover −32.0 (was −31.4), press −17.5 (−17.5), select −21.5, commit −16.0 (RuleTrigger −16.1), remove −22.5, countdown −18.0 (−18.3), cleared −15.5 (old victory cue −15.5). Preparation music sits near −36 dB RMS.
+- **Checked:** Unity 6000.6.0f1 compiled with no console errors. In Play Mode all seven clips loaded from Resources, a press through `PlayUiClick` started the interface source, and the scene's `SfxSet` returned `UiCleared` for Victory.
+- **NOT TESTED:** select, Confirm, remove, the countdown and a mission clear were not triggered from their own controls in Play Mode. Nothing was heard here: the sounds and their levels have not been judged by ear, alone or against the music. No build.
+
 ## 2026-12-08 — Final soundtrack mix
 
 The title theme enters on the logo. At normal Music volume, the wind settles to 0.048 and the hum to 0.022 on the Effects channel. Gunner plays Boss Theme 2 variation 3 and Swordsman keeps Boss Theme 1. Mission 3 starts its one-shot on the planted charge. The accent at 8.2–8.9 s meets the second EMP, and the tail ends at 14.3 s. Both phase-two countdown paths start the 111-second final recording.

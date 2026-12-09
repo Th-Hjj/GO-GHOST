@@ -115,7 +115,8 @@ namespace GoGhost.Duel
             Color fill, Color ink, float points, float enterDelay, float side, Color? rest = null, TextAlignmentOptions align = TextAlignmentOptions.CaplineLeft)
         {
             Color resting = rest ?? OverridePalette.Surface;
-            var button = OvButton(label, parent, pos, size, click, OverrideButtonKind.Tertiary, points, enterDelay: enterDelay, align: align);
+            // An option answers with the select cue in place of the press.
+            var button = OvButton(label, parent, pos, size, () => { PlayUi(UiCue.Select, true); click(); }, OverrideButtonKind.Tertiary, points, enterDelay: enterDelay, align: align);
             button.name = name;
             var behaviour = button.GetComponent<SlabButton>();
             behaviour.Fill = fill; behaviour.Ink = ink; behaviour.Shift = 8; behaviour.EnterSide = side; behaviour.Overshoot = true;
@@ -253,8 +254,14 @@ namespace GoGhost.Duel
             hoveredRuleOption = null;
             AnimateConfirm();
             var draft = pendingRule;
+            bool heard = false;
             while (Time.unscaledTimeAsDouble < confirmStartedAt + CardSlam.Contact + CardSlam.Cool)
             {
+                if (!heard && Time.unscaledTimeAsDouble >= confirmStartedAt + CardSlam.Contact - UiCommitLead)
+                {
+                    heard = true;
+                    PlayUi(UiCue.Commit);
+                }
                 if (editorChoices != null)
                 {
                     editorChoices.alpha = ConfirmPickerAlpha;

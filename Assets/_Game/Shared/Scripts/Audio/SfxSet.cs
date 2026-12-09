@@ -24,7 +24,7 @@ public sealed class SfxSet : MonoBehaviour
     [SerializeField] private AudioClip[] clips = new AudioClip[CueCount];
     [SerializeField] private float gain = 1f;
     private PresentationOneShot output;
-    private AudioClip defeatCue, empBurst;
+    private AudioClip defeatCue, empBurst, clearedCue;
     private readonly AudioClip[] finalBossClips = new AudioClip[CueCount-(int)Sfx.AxeFlight];
     private readonly int[] requested = new int[CueCount];
     private readonly Dictionary<(int actor, int cue), int> lastFrame = new Dictionary<(int, int), int>();
@@ -55,6 +55,7 @@ public sealed class SfxSet : MonoBehaviour
     public void CollectAudioClips(HashSet<AudioClip> destination)
     {
         if (Clip(Sfx.EmpBurst) is AudioClip burst) destination.Add(burst);
+        if (Clip(Sfx.Victory) is AudioClip cleared) destination.Add(cleared);
         for (int i=(int)Sfx.AxeFlight;i<CueCount;i++)
             if (Clip((Sfx)i) is AudioClip clip) destination.Add(clip);
         if (clips == null) return;
@@ -112,6 +113,9 @@ public sealed class SfxSet : MonoBehaviour
             if (defeatCue == null) defeatCue = CreateDefeatCue();
             return defeatCue;
         }
+        // The Relay result cue (Thomas, 2026-12-08); the serialized clip stands in if it is missing.
+        if (id == Sfx.Victory && (clearedCue != null || (clearedCue = Resources.Load<AudioClip>("UiSfx/UiCleared")) != null))
+            return clearedCue;
         if (id == Sfx.EmpBurst) return empBurst != null ? empBurst : empBurst = Resources.Load<AudioClip>("EmpBurst");
         int index = (int)id;
         if (index>=(int)Sfx.AxeFlight && index<CueCount)
@@ -190,7 +194,7 @@ public sealed class SfxSet : MonoBehaviour
             case Sfx.Glitch: return .42f;
             case Sfx.Equip: return .25f;
             case Sfx.Click: return .50f;
-            case Sfx.Victory: return .35f;
+            case Sfx.Victory: return .46f; // Tools/make_ui_sfx.py, at this scope's gain of 1
             case Sfx.Defeat: return .40f;
             case Sfx.BeamCharge: return .32f;
             case Sfx.BeamLock: return .60f;

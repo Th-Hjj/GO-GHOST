@@ -1,101 +1,153 @@
-"""Synthesize the interface cues loaded by DuelUI from Resources/UiSfx.
+"""Synthesize the interface cues loaded from Resources/UiSfx: the Relay set (Thomas, 2026-12-08).
 
     python Tools/make_ui_sfx.py
 
-UiHover  the pointer reaches a control: one dry, quiet tick. It is heard dozens of times a minute,
-         so it has no pitch to tire of and no tail.
-UiClick  a control is pressed: a hard edge over a short falling knock, then a faint high blip,
-         the same family as the rule cue but a tenth of its length.
+Contacts and solenoids, with no notes: the pitch is in the knocks. Each cue is an edge, then a body;
+how much of each depends on how much the moment matters. Nothing has a tail.
 
-Both are 48 kHz mono 16-bit. Change the numbers and run again. Standard library only.
+UiHover    the pointer reaches a control: one dark tick with no pitch to tire of.
+UiClick    a control is pressed: two contacts 11 ms apart over a falling knock.
+UiSelect   an option is chosen: a short rising zip that ends on a contact, like the fill from the left.
+UiCommit   a rule is installed: a light contact, then the solenoid lands as the two cards meet (45 ms in).
+UiRemove   a rule is removed: a falling zip and a light release.
+UiCount    the countdown's 3, 2 and 1: a knock with a short ring on A.
+UiCleared  a mission is cleared: two heavy latches and a low hum on A and E that dies in half a second.
+
+All are 48 kHz mono 16-bit at the same peak. Their levels in the game are the gains printed at the end,
+which bring the loudest 50 ms of each cue to TARGET_DB; copy them into DuelUI.Motion.cs and SfxSet.cs
+after changing a sound. Needs numpy.
 """
-import math
 import os
-import random
-import struct
 import wave
 
+import numpy as np
+
 RATE = 48000
+TAU = 2 * np.pi
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Assets', '_Game', 'Levels', 'L01_Duel',
                    'Resources', 'UiSfx')
-TAU = 2 * math.pi
+A5 = 880.0
+PEAK = .8
+# Loudest 50 ms of each cue at its game gain, dB full scale. The press and the countdown keep the level of the
+# cues they replace; the rule cue stays at RuleTrigger's level and the result at the old victory cue's.
+TARGET_DB = {'UiHover': -32.0, 'UiClick': -17.5, 'UiSelect': -21.5, 'UiCommit': -16.0, 'UiRemove': -22.5,
+             'UiCount': -18.0, 'UiCleared': -15.5}
 
 
-def high_pass(samples, cutoff):
-    rc = 1 / (TAU * cutoff)
-    a = rc / (rc + 1 / RATE)
-    out, prev_in, prev_out = [], 0.0, 0.0
-    for x in samples:
-        prev_out = a * (prev_out + x - prev_in)
-        prev_in = x
-        out.append(prev_out)
-    return out
+def clock(seconds):
+    return np.arange(int(seconds * RATE)) / RATE
 
 
-def low_pass(samples, cutoff):
+def low_pass(x, cutoff):
     a = (1 / RATE) / (1 / (TAU * cutoff) + 1 / RATE)
-    out, prev = [], 0.0
-    for x in samples:
-        prev += a * (x - prev)
-        out.append(prev)
+    out, prev = np.empty(len(x)), 0.0
+    for i, v in enumerate(x):
+        prev += a * (v - prev)
+        out[i] = prev
     return out
 
 
-def finish(samples, peak, fade=.008):
-    n = len(samples)
-    edge = int(fade * RATE)
-    for i in range(min(edge, n)):
-        samples[n - 1 - i] *= i / edge
-    for i in range(min(16, n)):
-        samples[i] *= i / 16
-    top = max(abs(x) for x in samples) or 1
-    return [x * peak / top for x in samples]
+def high_pass(x, cutoff):
+    return x - low_pass(x, cutoff)
+
+
+def noise(seconds, seed, low, high):
+    raw = np.random.default_rng(seed).uniform(-1, 1, int(seconds * RATE))
+    # Two passes: one pole leaves most of the top in, and the top is what reads as sharp.
+    return low_pass(low_pass(high_pass(raw, low), high), high)
+
+
+def resonate(x, hz, r):
+    """Two-pole resonator. hz may change over the cue."""
+    hz = np.broadcast_to(hz, x.shape)
+    out, y1, y2 = np.empty(len(x)), 0.0, 0.0
+    for i, v in enumerate(x):
+        y = v + 2 * r * np.cos(TAU * hz[i] / RATE) * y1 - r * r * y2
+        out[i], y2, y1 = y, y1, y
+    return out / (np.max(np.abs(out)) or 1)
+
+
+def edge(seconds, seed, tau=.003, low=2000, high=5200):
+    # Kept under about 5 kHz: sharper tops were turned down on the title (2026-11-14).
+    return noise(seconds, seed, low, high) * np.exp(-clock(seconds) / tau)
+
+
+def knock(seconds, lands, falls, pitch_tau=.007, tau=.016):
+    t = clock(seconds)
+    phase = np.cumsum(TAU * (lands + falls * np.exp(-t / pitch_tau)) / RATE)
+    return np.sin(phase) * np.exp(-t / tau)
+
+
+def mix(seconds, *parts):
+    out = np.zeros(int(seconds * RATE))
+    for at, level, part in parts:
+        start = int(at * RATE)
+        part = part[:max(0, len(out) - start)]
+        out[start:start + len(part)] += level * part
+    return out
+
+
+def finish(x, fade=.010, drive=0.0):
+    if drive:
+        x = np.tanh(drive * x)
+    x = high_pass(x, 110)
+    n, tail = len(x), int(fade * RATE)
+    x[:16] *= np.arange(16) / 16
+    x[n - tail:] *= np.arange(tail, 0, -1) / tail
+    return x * PEAK / np.max(np.abs(x))
+
+
+def relay():
+    hover = mix(.022, (0, 1, edge(.022, 1, tau=.0025, low=1600, high=3400)))
+    press = mix(.075,
+                (0, .70, edge(.03, 2)), (0, .90, knock(.075, 190, 330)),
+                # The second contact closes 11 ms later: a relay is two clicks, not one.
+                (.011, .32, edge(.02, 3, tau=.002)), (.011, .28, knock(.03, 260, 200, .004, .008)))
+    t = clock(.05)
+    zip_up = resonate(noise(.05, 4, 600, 6000), 1400 * (3300 / 1400) ** (t / .05), .985) * (t / .05) ** 1.5
+    select = mix(.08, (0, .45, edge(.02, 5)), (0, .55, zip_up), (.05, .60, edge(.02, 6, tau=.002)),
+                 (.05, .35, knock(.03, 240, 180, .004, .009)))
+    clunk = resonate(noise(.12, 7, 300, 3000) * np.exp(-clock(.12) / .004), 660, .996) * np.exp(-clock(.12) / .05)
+    commit = mix(.27,
+                 (0, .35, edge(.02, 8, tau=.002)),
+                 (.045, .80, edge(.04, 9, tau=.004)), (.045, 1.0, knock(.2, 110, 300, .012, .045)),
+                 (.062, .40, edge(.02, 10, tau=.002)), (.062, .22, clunk))
+    t = clock(.045)
+    zip_down = resonate(noise(.045, 11, 600, 6000), 3000 * (1200 / 3000) ** (t / .045), .985) * (1 - t / .045)
+    remove = mix(.095, (0, .50, edge(.02, 12, tau=.002)), (.004, .35, zip_down),
+                 (.05, .45, edge(.02, 13)), (.05, .55, knock(.045, 150, 240, .005, .012)))
+    tick = resonate(edge(.12, 14, tau=.002, low=400), A5, .9992) * np.exp(-clock(.12) / .05)
+    count = mix(.13, (0, .60, edge(.03, 15)), (0, .80, knock(.1, 220, 300, .006, .020)), (0, .40, tick))
+    t = clock(.66)
+    hum = (np.sin(TAU * 110 * t) + .8 * np.sin(TAU * 110.9 * t) + .5 * np.sin(TAU * 165 * t)
+           + .18 * np.sin(TAU * 220.6 * t)) * np.minimum(1, t / .03) * np.exp(-t / .19)
+    cleared = mix(.76,
+                  (0, .70, edge(.04, 16, tau=.004)), (0, 1.0, knock(.25, 82.4, 260, .012, .06)),
+                  (.09, .55, edge(.04, 17, tau=.004)), (.09, .90, knock(.25, 110, 240, .010, .05)),
+                  (.10, .42, hum))
+    return {'UiHover': finish(hover, .004), 'UiClick': finish(press, drive=1.4), 'UiSelect': finish(select),
+            'UiCommit': finish(commit, drive=1.4), 'UiRemove': finish(remove), 'UiCount': finish(count, drive=1.2),
+            'UiCleared': finish(cleared, .05, drive=1.3)}
+
+
+def loudest(samples, seconds=.05):
+    n = int(seconds * RATE)
+    if len(samples) <= n:
+        return 10 * np.log10(np.mean(samples ** 2))
+    return 10 * np.log10(np.max(np.convolve(samples ** 2, np.ones(n) / n, 'valid')))
 
 
 def save(name, samples):
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + '.wav')
-    with wave.open(path, 'wb') as out:
+    with wave.open(os.path.join(OUT, name + '.wav'), 'wb') as out:
         out.setnchannels(1)
         out.setsampwidth(2)
         out.setframerate(RATE)
-        out.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x)) * 32767)) for x in samples))
-    print(name, round(len(samples) / RATE, 3), 's')
-
-
-def ui_hover():
-    rng = random.Random(3)
-    n = int(.032 * RATE)
-    # Band-limited noise: bright enough to read as a tick, with the harsh top taken off.
-    noise = low_pass(high_pass([rng.uniform(-1, 1) for _ in range(n)], 2400), 7500)
-    out = []
-    for i in range(n):
-        t = i / RATE
-        tick = noise[i] * math.exp(-t / .0035)
-        ring = math.sin(TAU * 3100 * t) * math.exp(-t / .006) * .30
-        out.append(tick + ring)
-    save('UiHover', finish(out, .55, fade=.006))
-
-
-def ui_click():
-    rng = random.Random(5)
-    n = int(.085 * RATE)
-    noise = high_pass([rng.uniform(-1, 1) for _ in range(n)], 2000)
-    out = []
-    knock = 0.0
-    for i in range(n):
-        t = i / RATE
-        edge = noise[i] * math.exp(-t / .0030) * .70
-        # The knock falls from 520 Hz to 190 Hz in a few milliseconds and is gone by 40 ms.
-        knock += TAU * (190 + 330 * math.exp(-t / .007)) / RATE
-        body = math.sin(knock) * math.exp(-t / .016) * .90
-        # The blip arrives 14 ms late, so the press reads as two close steps.
-        u = t - .014
-        blip = math.sin(TAU * 1760 * u) * math.exp(-u / .014) * .22 if u > 0 else 0.0
-        out.append(math.tanh(1.5 * (edge + body + blip)))
-    save('UiClick', finish(high_pass(out, 120), .85, fade=.012))
+        out.writeframes((np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes())
+    gain = 10 ** ((TARGET_DB[name] - loudest(samples)) / 20)
+    print('%-10s %4d ms   gain %.2f' % (name, round(1000 * len(samples) / RATE), gain))
 
 
 if __name__ == '__main__':
-    ui_hover()
-    ui_click()
+    for cue, data in relay().items():
+        save(cue, data)

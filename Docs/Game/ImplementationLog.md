@@ -1,5 +1,16 @@
 # GO GHOST slice implementation
 
+## 2026-12-09 — Final desktop packages with the GG icon
+
+Unity 6000.6.0f1 built version 1.0.0 from `2aebaea` with `BuildOptions.None`. The two ZIPs are in `Builds/CTIN-489 - Release Candidate - Thomas Walker/`. Both passed ZIP integrity checks and contain the controls, licenses and shipping game assembly. The F8 and F9 input hooks, developer mission jumps and playtest recorder are absent from both assemblies.
+
+| Package | Verification |
+| --- | --- |
+| GO GHOST - Windows.zip | Windows x64, 0 build errors and 498 warnings. The extracted EXE contains nine GG icon sizes from 16 through 256 pixels. All six sizes with directly authored counterparts match their source pixels exactly. The game window responded on Direct3D 12 and exited with code 0. The existing ComputeBuffer disposal warning appeared at shutdown. |
+| GO GHOST - macOS Apple Silicon.zip | 0 build errors and 354 warnings. The main executable is arm64-only. All seven native files have arm64 code and executable permissions in the ZIP. The app's Info.plist points to PlayerIcon.icns. Its decoded images at 16, 32, 48, 128, 256, 512 and 1024 pixels match the approved art exactly. Mac hardware launch remains untested. |
+
+The earlier three-mission flow check covers the gameplay code in these builds. This pass verified packaging and the application icons. The course folder contains the two players. The full-playthrough video is a separate deliverable. Build and icon evidence is under `Logs/Final-1.0.0-GG/`.
+
 ## 2026-12-09 — Application icon
 
 Thomas chose GG from four drawn directions and approved the refined drawing. `Tools/make_icon.py` writes eight PNGs (1024 to 16) into `Assets/_Game/Shared/Icon`; they import uncompressed with no mipmaps. Player Settings name them for Standalone, and the 1024 file as the default icon. The only change in `ProjectSettings.asset` is the icon list.

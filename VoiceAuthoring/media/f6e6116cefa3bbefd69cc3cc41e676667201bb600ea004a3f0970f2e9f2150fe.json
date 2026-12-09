@@ -1,0 +1,677 @@
+{
+  "happySub": 0.42,
+  "happyDrive": 1.9,
+  "bossElectronic": 0,
+  "bossNearDb": 0,
+  "bossSpaceDb": 0,
+  "masterDb": 0,
+  "matchTarget": false,
+  "targetDb": -22,
+  "happyDb": 0,
+  "bossDb": 0,
+  "happySpeed": 1.05,
+  "bossSpeed": 1.3,
+  "electronic": 0.15,
+  "nearDb": 0,
+  "spaceDb": 0,
+  "bossSub": 0.42,
+  "bossDrive": 1.9,
+  "greetingTemplate": "Nice to meet you, {name}.",
+  "openingDelay": 0.8,
+  "lines": [
+    {
+      "key": "Handler/InvasionWarning",
+      "label": "Mission 3 · New Rule, Confirmed",
+      "text": "New Rule, Confirmed.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionAutoAim",
+      "label": "Mission 3 · Action, Auto Aim",
+      "text": "Action, Auto Aim.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionChangePlatformDown",
+      "label": "Mission 3 · Action, Change Platform, Down",
+      "text": "Action, Change Platform, Down.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionChangePlatformLeft",
+      "label": "Mission 3 · Action, Change Platform, Left",
+      "text": "Action, Change Platform, Left.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionChangePlatformRight",
+      "label": "Mission 3 · Action, Change Platform, Right",
+      "text": "Action, Change Platform, Right.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionChangePlatformUp",
+      "label": "Mission 3 · Action, Change Platform, Up",
+      "text": "Action, Change Platform, Up.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionDodgeAwayfromAttack",
+      "label": "Mission 3 · Action, Dodge, Away from Attack",
+      "text": "Action, Dodge, Away from Attack.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionDodgeTowardEnemy",
+      "label": "Mission 3 · Action, Dodge, Toward Enemy",
+      "text": "Action, Dodge, Toward Enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionFireRapid",
+      "label": "Mission 3 · Action, Fire, Rapid",
+      "text": "Action, Fire, Rapid.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionFireSteady",
+      "label": "Mission 3 · Action, Fire, Steady",
+      "text": "Action, Fire, Steady.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionHoldRangeClose",
+      "label": "Mission 3 · Action, Hold Range, Close",
+      "text": "Action, Hold Range, Close.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionHoldRangeFar",
+      "label": "Mission 3 · Action, Hold Range, Far",
+      "text": "Action, Hold Range, Far.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionHoldRangeMid",
+      "label": "Mission 3 · Action, Hold Range, Mid",
+      "text": "Action, Hold Range, Mid.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionJump",
+      "label": "Mission 3 · Action, Jump",
+      "text": "Action, Jump.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionMoveAwayfromEnemy",
+      "label": "Mission 3 · Action, Move, Away from Enemy",
+      "text": "Action, Move, Away from Enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionActionMoveTowardEnemy",
+      "label": "Mission 3 · Action, Move, Toward Enemy",
+      "text": "Action, Move, Toward Enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionAimingatEnemy",
+      "label": "Mission 3 · Condition, Aiming at Enemy",
+      "text": "Condition, Aiming at Enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionEnemyDistanceClose",
+      "label": "Mission 3 · Condition, Enemy Distance, Close",
+      "text": "Condition, Enemy Distance, Close.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionEnemyDistanceFar",
+      "label": "Mission 3 · Condition, Enemy Distance, Far",
+      "text": "Condition, Enemy Distance, Far.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionEnemyDistanceMid",
+      "label": "Mission 3 · Condition, Enemy Distance, Mid",
+      "text": "Condition, Enemy Distance, Mid.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionFireButtonHeld",
+      "label": "Mission 3 · Condition, Fire Button Held",
+      "text": "Condition, Fire Button Held.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionInAir",
+      "label": "Mission 3 · Condition, In Air",
+      "text": "Condition, In Air.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionIncomingAttackAny",
+      "label": "Mission 3 · Condition, Incoming Attack, Any",
+      "text": "Condition, Incoming Attack, Any.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionIncomingAttackMelee",
+      "label": "Mission 3 · Condition, Incoming Attack, Melee",
+      "text": "Condition, Incoming Attack, Melee.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionIncomingAttackRanged",
+      "label": "Mission 3 · Condition, Incoming Attack, Ranged",
+      "text": "Condition, Incoming Attack, Ranged.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionLanded",
+      "label": "Mission 3 · Condition, Landed",
+      "text": "Condition, Landed.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionLowHealth",
+      "label": "Mission 3 · Condition, Low Health",
+      "text": "Condition, Low Health.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionNearWall",
+      "label": "Mission 3 · Condition, Near Wall",
+      "text": "Condition, Near Wall.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionOnGround",
+      "label": "Mission 3 · Condition, On Ground",
+      "text": "Condition, On Ground.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionOnPlatform",
+      "label": "Mission 3 · Condition, On Platform",
+      "text": "Condition, On Platform.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionReloading",
+      "label": "Mission 3 · Condition, Reloading",
+      "text": "Condition, Reloading.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionYouGotHit",
+      "label": "Mission 3 · Condition, You Got Hit",
+      "text": "Condition, You Got Hit.",
+      "locked": false
+    },
+    {
+      "key": "Handler/InvasionConditionYourShotHit",
+      "label": "Mission 3 · Condition, Your Shot Hit",
+      "text": "Condition, Your Shot Hit.",
+      "locked": false
+    },
+    {
+      "key": "Handler/WhoAreYou",
+      "label": "Character creation",
+      "text": "Who are you?",
+      "locked": true
+    },
+    {
+      "key": "Handler/Greeting",
+      "label": "Greeting fallback",
+      "text": "Nice to meet you.",
+      "locked": false
+    },
+    {
+      "key": "Handler/VoiceCheckMic",
+      "label": "Settings · Voice volume check 1",
+      "text": "Mic test...... Mic test.",
+      "locked": false
+    },
+    {
+      "key": "Handler/VoiceCheckHello",
+      "label": "Settings · Voice volume check 2",
+      "text": "Hello? Can you hear me.",
+      "locked": false
+    },
+    {
+      "key": "Handler/VoiceCheckLoud",
+      "label": "Settings · Voice volume check 3",
+      "text": "Is this loud enough?",
+      "locked": false
+    },
+    {
+      "key": "Handler/TutorialIntro",
+      "label": "Configuration introduction 1",
+      "text": "I know you must be confused, but don't worry.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro2",
+      "label": "Configuration introduction 2",
+      "text": "I'm here to help you.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro3",
+      "label": "Configuration introduction 3",
+      "text": "My name is “Happy”.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro4",
+      "label": "Configuration introduction 4",
+      "text": "I'm an experimental AI.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro5",
+      "label": "Configuration introduction 5",
+      "text": "You can now modify your body, so I can better assist you.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro8",
+      "label": "Configuration introduction 6",
+      "text": "For example, you can add a rule that says...",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntroJump",
+      "label": "Configuration introduction 7",
+      "text": "When there's an incoming attack, jump.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntroAssist",
+      "label": "Configuration introduction 8",
+      "text": "So I will identify incoming attacks, and make you jump at the right time.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialIntro9",
+      "label": "Configuration introduction 9",
+      "text": "Try adding a rule of your own.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialEditorIntro",
+      "label": "H11 · Body Configuration introduction",
+      "text": "This is where you configure your body.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialEditorCondition",
+      "label": "H12 · Condition area",
+      "text": "A condition tells me when to act.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialEditorAction",
+      "label": "H13 · Action area",
+      "text": "An action tells me what you want me to do.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialEditorRelation",
+      "label": "H14 · Condition and action preview",
+      "text": "When the condition is met, I’ll try to do the action.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialEditorPick",
+      "label": "H15 · Free choice",
+      "text": "Try picking a condition and an action.",
+      "locked": false
+    },
+    {
+      "key": "Handler/TutorialConfirm",
+      "label": "H16 · First complete rule",
+      "text": "Click Confirm to install the rule.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/TutorialPreparationProfile",
+      "label": "First mission preparation · Target Profile",
+      "text": "Target Profile shows information about your next mission.",
+      "locked": false
+    },
+    {
+      "key": "Handler/TutorialPreparationTest",
+      "label": "First mission preparation · Test Room",
+      "text": "In the Test Room, you can try out your current rule setup.",
+      "locked": false
+    },
+    {
+      "key": "Handler/TutorialPreparationEnterTest",
+      "label": "First mission preparation · Enter the Test Room",
+      "text": "Please test out your setup here.",
+      "locked": false
+    },
+    {
+      "key": "Handler/TutorialPreparationStart",
+      "label": "First mission preparation · Start Mission",
+      "text": "When you're ready, click Start Mission.",
+      "locked": false
+    },
+    {
+      "key": "Handler/WaveOneClear",
+      "label": "Mission 1 clear 1",
+      "text": "Mission one cleared.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/WaveTwoClear",
+      "label": "Mission 2 clear 1",
+      "text": "Mission two cleared.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/WaveThreeClear",
+      "label": "Mission 3 clear",
+      "text": "Mission three complete.",
+      "locked": false
+    },
+    {
+      "key": "Handler/FinalCongratulations",
+      "label": "Finished game · voice only",
+      "text": "Congratulations, we made it.",
+      "locked": false
+    },
+    {
+      "key": "Handler/BonusClear",
+      "label": "Bonus clear 1",
+      "text": "Contract complete.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/BonusClear2",
+      "label": "Bonus clear 2",
+      "text": "Good work.",
+      "locked": false,
+      "transcribed": false
+    },
+    {
+      "key": "FinalBossVoice/Turn1",
+      "label": "Final Boss kneeling · 1",
+      "text": "You're strong.",
+      "locked": false,
+      "transition": true
+    },
+    {
+      "key": "FinalBossVoice/Turn2",
+      "label": "Final Boss kneeling · 2",
+      "text": "But it's not over yet.",
+      "locked": false,
+      "transition": true
+    },
+    {
+      "key": "FinalBossVoice/Turn3",
+      "label": "Final Boss kneeling · 3",
+      "text": "Let’s see what you can do on your own.",
+      "locked": false,
+      "transition": true,
+      "transcribed": false
+    },
+    {
+      "key": "Handler/Mission1Title",
+      "label": "Mission 1 · Target Profile",
+      "text": "Target Profile for Mission 1",
+      "profileMission": 1,
+      "locked": false
+    },
+    {
+      "key": "Handler/Mission1Codename",
+      "label": "Mission 1 · Codename",
+      "text": "Codename, Gunner.",
+      "profileMission": 1,
+      "profileField": "Codename",
+      "profileValue": "Gunner"
+    },
+    {
+      "key": "Handler/Mission1Threat",
+      "label": "Mission 1 · Threat",
+      "text": "Threat, Medium.",
+      "profileMission": 1,
+      "profileField": "Threat",
+      "profileValue": "Medium"
+    },
+    {
+      "key": "Handler/Mission1Weapon",
+      "label": "Mission 1 · Weapon",
+      "text": "Weapon, Gun.",
+      "profileMission": 1,
+      "profileField": "Weapon",
+      "profileValue": "Gun"
+    },
+    {
+      "key": "Handler/Mission1Location",
+      "label": "Mission 1 · Location",
+      "text": "Location, Factory.",
+      "profileMission": 1,
+      "profileField": "Location",
+      "profileValue": "Factory",
+      "locked": false
+    },
+    {
+      "key": "Handler/Mission2Title",
+      "label": "Mission 2 · Target Profile",
+      "text": "Target Profile for Mission 2",
+      "profileMission": 2,
+      "locked": false
+    },
+    {
+      "key": "Handler/Mission2Codename",
+      "label": "Mission 2 · Codename",
+      "text": "Codename, Swordsman.",
+      "profileMission": 2,
+      "profileField": "Codename",
+      "profileValue": "Swordsman"
+    },
+    {
+      "key": "Handler/Mission2Threat",
+      "label": "Mission 2 · Threat",
+      "text": "Threat, High.",
+      "profileMission": 2,
+      "profileField": "Threat",
+      "profileValue": "High"
+    },
+    {
+      "key": "Handler/Mission2Weapon",
+      "label": "Mission 2 · Weapon",
+      "text": "Weapon, Sword.",
+      "profileMission": 2,
+      "profileField": "Weapon",
+      "profileValue": "Sword"
+    },
+    {
+      "key": "Handler/Mission2Location",
+      "label": "Mission 2 · Location",
+      "text": "Location, Casino.",
+      "profileMission": 2,
+      "profileField": "Location",
+      "profileValue": "Casino",
+      "locked": false
+    },
+    {
+      "key": "Handler/Mission3Title",
+      "label": "Mission 3 · Target Profile",
+      "text": "Target Profile for Mission 3",
+      "profileMission": 3,
+      "locked": false
+    },
+    {
+      "key": "Handler/Mission3Codename",
+      "label": "Mission 3 · Codename",
+      "text": "Codename, Unknown...",
+      "profileMission": 3,
+      "profileField": "Codename",
+      "profileValue": "Unknown"
+    },
+    {
+      "key": "Handler/Mission3Alias",
+      "label": "Mission 3 · Alias",
+      "text": "But some people call him the GOAT of War",
+      "profileMission": 3,
+      "profileField": "Codename",
+      "profileValue": "Unknown"
+    },
+    {
+      "key": "Handler/Mission3Threat",
+      "label": "Mission 3 · Threat",
+      "text": "Threat, Unknown.",
+      "profileMission": 3,
+      "profileField": "Threat",
+      "profileValue": "Unknown"
+    },
+    {
+      "key": "Handler/Mission3Weapon",
+      "label": "Mission 3 · Weapon",
+      "text": "Weapon, Axe.",
+      "profileMission": 3,
+      "profileField": "Weapon",
+      "profileValue": "Axe"
+    },
+    {
+      "key": "Handler/Mission3Location",
+      "label": "Mission 3 · Location",
+      "text": "Location, Tower.",
+      "profileMission": 3,
+      "profileField": "Location",
+      "profileValue": "Tower",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition51",
+      "label": "Rule editor - Where You Stand",
+      "text": "While you're on the ground, on a platform or in the air.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition4",
+      "label": "Rule editor - Low Health",
+      "text": "While your health is at 40% or less.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition6",
+      "label": "Rule editor - You Got Hit",
+      "text": "When you take damage.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition9",
+      "label": "Rule editor - Reloading",
+      "text": "While you're reloading.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition17",
+      "label": "Rule editor - Fire Button Held",
+      "text": "While you hold down the fire button.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition18",
+      "label": "Rule editor - Aiming at Enemy",
+      "text": "While your gun points at an enemy, or nearly at one.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition52",
+      "label": "Rule editor - Enemy Distance",
+      "text": "How far an enemy is from you.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition45",
+      "label": "Rule editor - Near Wall",
+      "text": "While you're near the left or right wall of the arena.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition53",
+      "label": "Rule editor - Incoming Attack",
+      "text": "When an enemy attack is about to hit you.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition3",
+      "label": "Rule editor - Landed",
+      "text": "When you touch down after a jump or fall.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorCondition13",
+      "label": "Rule editor - Your Shot Hit",
+      "text": "When one of your shots damages an enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionQ01",
+      "label": "Rule editor - Auto Aim",
+      "text": "Your gun aims at the nearest enemy for you.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionF03",
+      "label": "Rule editor - Fire",
+      "text": "Fire your gun.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionJ01",
+      "label": "Rule editor - Jump",
+      "text": "Jump when you land.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionJ04",
+      "label": "Rule editor - Change Platform",
+      "text": "Move to a platform above, below, left or right of you.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionM11",
+      "label": "Rule editor - Move",
+      "text": "Move toward an enemy or away from them.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionM03",
+      "label": "Rule editor - Hold Range",
+      "text": "Keep a set distance from an enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/EditorActionD01",
+      "label": "Rule editor - Dodge",
+      "text": "Dodge away from an attack or toward an enemy.",
+      "locked": false
+    }
+  ]
+}

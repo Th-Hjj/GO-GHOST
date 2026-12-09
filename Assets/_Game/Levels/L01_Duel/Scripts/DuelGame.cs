@@ -20,6 +20,7 @@ namespace GoGhost.Duel
         [SerializeField] SfxSet sounds;
         [SerializeField] WaveMusicPlayer music;
         internal void SetTitleMusic(bool on) => music?.SetTitleMusic(on);
+        internal void SetCreditsMusic(float level) => music?.PlayPreparationAtLevel(level);
         [SerializeField] bool diagnostics;
         [SerializeField] GameObject combatPrefab;
         [SerializeField] GameObject gunnerPrefab;
@@ -433,15 +434,16 @@ namespace GoGhost.Duel
                     music.PlayPreparation(value == DuelPhase.Training);
                 else if (music.PreparationPlaying) music.StopMusic();
             }
-            if (value == DuelPhase.Configure || value == DuelPhase.TargetProfile || value == DuelPhase.Between) SaveGame();
-            // Finishing the game removes the save; a developer or playtest run has none to remove.
-            if (value == DuelPhase.Complete && Wave == FinalBossWave && savingRun)
+            // Record the win when the fight settles, even if the player exits during Happy's line.
+            bool finalClear = value == DuelPhase.Between && Wave == FinalBossWave;
+            if (finalClear && savingRun)
             {
                 if (!GameSave.Delete()) SaveNotice = GameSave.LastMessage;
                 savingRun = false; GameProgress.Cleared = true;
             }
+            else if (value == DuelPhase.Configure || value == DuelPhase.TargetProfile || value == DuelPhase.Between) SaveGame();
             MetricsStage();
-            if (value == DuelPhase.Complete) PlayMetrics.EndRun("complete");
+            if (finalClear || value == DuelPhase.Complete && Wave == BonusWave) PlayMetrics.EndRun("complete");
             phaseTime = 0;
             ui.Show();
             if (returning) handler.ReturnFromPreparationVisit(previousPhase);

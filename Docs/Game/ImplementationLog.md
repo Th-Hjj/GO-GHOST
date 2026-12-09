@@ -1,5 +1,17 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Happy reads the playtest notes over the credits
+
+The Finished page now says “Congratulations.” Both entries to Credits play Thomas’s six English remarks in his original order, without a dialogue box. The trial mix uses Efe Inan’s preparation track under the speech. It fades over the final 1.6 seconds before the title theme comes in. Happy keeps her usual pitch, with slightly wider room reflections. The third remark leaves 0.64 seconds before “Fine.” Each line has its own dry performance and Voice Studio entry.
+
+Unity compiled. In Play Mode the title Credits button played the six voice clips at 1.11, 5.11, 8.72, 15.06, 20.76 and 24.11 seconds. The music source played `mx_transition` under them and returned to `mx_title` after the roll. The 27.74-second audition includes voice, music and rooftop ambience at default settings. The Finished-to-Credits route passed in the earlier flow check. This mix awaits listening review. No standalone build.
+
+## 2026-12-08 — Final clearance, congratulations and title projection
+
+The held Mission 3 result plays Happy's “Mission three complete.” A click after the line opens the Finished page, where Happy says “Congratulations. We made it all the way here.” without a dialogue box. Both recordings are editable in Voice Studio. The last T can reveal GHOST on the first title visit. Credits from either entry play to the end. Thomas is choosing development stories for a future credits voice-over.
+
+Unity 6000.6.0f1 compiled. Check Game Flow passed from an uncleared title through the final victory, both spoken cues and the returning title using isolated save storage and controlled combat outcomes. During the roll a virtual keyboard and mouse registered Space and a right click together and the names kept rolling. Report in `Logs/BossEncounter/Flow-20261209-071005-d6db57/`. The two recordings were checked as 24 kHz stereo PCM. Thomas subsequently shortened the Finished-page line to "Congratulations, we made it." The replacement was rendered and checked as 24 kHz stereo PCM. Listening approval and standalone builds remain open.
+
 ## 2026-12-08 — Tutorial resume, volume controls and F8
 
 Continue resumes Happy's current introduction or the next preparation task. A guided Test Room visit, a confirmed rule and a dossier visit each advance the saved checkpoint. Leaving the rule editor before Confirm keeps the equipped rules and returns to Add Rule. Older slots recover the nearest recorded step. The ten visible cells on all four volume bars now select 10 through 100, with mute at the left edge. The F8 developer shortcut is compiled into the Editor and development players only.

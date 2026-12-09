@@ -48,7 +48,7 @@ At actual grip contact he reads the latest visible player observation and at mos
 
 The EMP release uses the 3.3 s edit of BigDino1995’s [ScifiCannon](https://freesound.org/people/BigDino1995/sounds/569903/) (CC0), with a stretched low-frequency tail and short fade. The later phase change uses the same sound, a wider white-rimmed front and two trailing violet rings across the platforms.
 
-Boss victory stops attacks and damage immediately, slows to .4 speed for .55 real seconds, then resumes normal speed. A defeated Boss falls to the next floor or platform before folding his knees, bowing his head and lowering his weapon over .34 game seconds. After .1 seconds settled, Missions 1 and 2 and the both-dead Bonus hold the result; Mission 3 shows **You've Finished The Game!**, whose **Continue** rolls the credits on the way to the title. This replaces the immediate victory freeze and Mission 3's fixed .85-second hold (Thomas, 2026-11-15, approved preview; trial tuning). The first Bonus death falls without slowing the remaining fight. Player defeat and simultaneous death still resolve immediately as defeat. Pause freezes and resumes the presentation. The duo remains available through the editor playtest shortcut and retains its geometry, music, AI and both-dead victory. Final Boss victory closes the Beta metrics record. Bonus is outside its scope.
+Boss victory stops attacks and damage immediately, slows to .4 speed for .55 real seconds, then resumes normal speed. A defeated Boss falls to the next floor or platform before folding his knees, bowing his head and lowering his weapon over .34 game seconds. After .1 seconds settled, Missions 1 and 2 and the both-dead Bonus hold the result; Mission 3 holds for Happy's “Mission three complete.” Acknowledging it opens **You've Finished The Game!** with her voice-only congratulations. **Continue** plays the full credits on the way to the title. This replaces the immediate victory freeze and Mission 3's fixed .85-second hold (Thomas, 2026-11-15, approved preview; trial tuning). The first Bonus death falls without slowing the remaining fight. Player defeat and simultaneous death still resolve immediately as defeat. Pause freezes and resumes the presentation. The duo remains available through the editor playtest shortcut and retains its geometry, music, AI and both-dead victory. Final Boss victory closes the Beta metrics record. Bonus is outside its scope.
 
 ## Final Boss redesign — approved for trial 2026-11-06
 
@@ -423,9 +423,9 @@ Audio uses Kenney's [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds), [RP
 
 The optional **GO GHOST > Playtest > Check Game Flow** command plays New Game to the credits with the tutorial off; see [Maintenance](README.md#maintenance) for what it covers and does not cover. See the [implementation log](ImplementationLog.md).
 
-## GHOST (title, after the game is finished)
+## GHOST on the title
 
-GHOST is a title easter egg, unlocked by the existing clear flag. Hovering over the last T’s top stroke or the space above it changes the pointer to the blue hologram arrow. Click once to show the faceless figure and its revolver, move away to leave it standing, and click the same spot again to hide it. Its scan rows, travelling light band and displaced chest strip use the existing materials. The switch is silent. A fresh title visit starts with the projection hidden.
+GHOST is a title easter egg available as soon as the logo lands, including on first launch. Hovering over the last T’s top stroke or the space above it changes the pointer to the blue hologram arrow. Click once to show the faceless figure and its revolver, move away to leave it standing, and click the same spot again to hide it. Its scan rows, travelling light band and displaced chest strip use the existing materials. The switch is silent. A fresh title visit starts with the projection hidden.
 
 ### Historical encounter prototype (superseded 2026-12-08)
 

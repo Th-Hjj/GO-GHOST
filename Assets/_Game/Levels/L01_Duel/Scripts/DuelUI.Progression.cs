@@ -36,7 +36,7 @@ namespace GoGhost.Duel
             DialogueVisible = show;
             UpdateTutorialFocus();
             bool explainingEditor = VisibleTutorialFocus is TutorialFocus.EditorIntro or TutorialFocus.Relation;
-            if (pageControls != null) pageControls.interactable = game.StartupProgress < 0
+            if (pageControls != null) pageControls.interactable = !creditsRoll && game.StartupProgress < 0
                 && (!show || TutorialChoiceOpen || (!explainingEditor && game.DialogueAllowsPreparationNavigation));
             bool ruleEditorOpen = game.Phase == DuelPhase.Configure && selectorRow >= 0
                 && !game.Paused && !game.DeveloperToolsOpen;

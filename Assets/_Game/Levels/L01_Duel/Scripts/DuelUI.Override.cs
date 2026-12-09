@@ -185,7 +185,7 @@ namespace GoGhost.Duel
                 TextAlignmentOptions.CaplineLeft, 3.4f, 5.6f);
             if (hold > 0) { var slam = logo.gameObject.AddComponent<SlamIn>(); slam.From = 1.35f; slam.Seconds = .1f; slam.Delay = hold; }
             else OvArrive(logo, new Vector2(-120, 0), 0);
-            // The last T can reveal GHOST after the game has been cleared.
+            // The last T can reveal GHOST as soon as the logo lands.
             BuildTitleGhost(frame, logo);
             if (credits) BuildCreditsRoll(frame);
             OvArrive(OvBand(frame, 514), new Vector2(-200, 0), 1 + late);
@@ -262,7 +262,7 @@ namespace GoGhost.Duel
             const float wordPoints = 240, wordCentre = 300, slabHeight = 80;
             var mission = Rect("Mission slab", page, Vector2.zero, new Vector2(600, slabHeight));
             var slab = mission.gameObject.AddComponent<SlabGraphic>();
-            slab.color = game.Wave == 1 ? NeuralPalette.Gunner : NeuralPalette.Swordsman; slab.raycastTarget = false;
+            slab.color = MissionColor; slab.raycastTarget = false;
             var name = OvText(game.WaveLabel, mission, Vector2.zero, new Vector2(1200, slabHeight), 70, OverridePalette.Ink, TextAlignmentOptions.Capline, true, 1);
             mission.sizeDelta = new Vector2(name.GetPreferredValues().x + 76, slabHeight);
             var word = OvGlitchWord("Cleared", page, new Vector2(0, 450 - wordCentre), new Vector2(1600, 206), wordPoints, TextAlignmentOptions.Capline, 2.8f, 6);

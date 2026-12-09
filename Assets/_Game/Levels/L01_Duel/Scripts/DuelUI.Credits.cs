@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace GoGhost.Duel
@@ -38,10 +37,20 @@ namespace GoGhost.Duel
                 ? Mathf.Ceil(row.names.Length / (float)row.columns) * CreditsSmallHeight : row.names.Length * CreditsNameHeight);
         bool creditsRoll;
         double creditsAt = -1;
+        int nextCreditsLine;
+        static readonly (float at, string key)[] CreditsLines =
+        {
+            (1.10f, "Handler/CreditsDrawFace"),
+            (5.10f, "Handler/CreditsSmash"),
+            (8.70f, "Handler/CreditsThirdPerson"),
+            (15.05f, "Handler/CreditsSleep"),
+            (20.75f, "Handler/CreditsHateUI"),
+            (24.10f, "Handler/CreditsPet"),
+        };
         GameObject creditsBlocker, creditsWindow;
 
         // The next time the title is built it opens with the roll.
-        internal void PlayCredits() { creditsRoll = true; creditsAt = -1; }
+        internal void PlayCredits() { creditsRoll = true; creditsAt = -1; nextCreditsLine = 0; }
         void PlayCreditsFromTitle() { PlayCredits(); Show(); }
 
         static float CreditsHeight
@@ -124,7 +133,7 @@ namespace GoGhost.Duel
             roll.From = -CreditsWindowHeight / 2 - 60 - total / 2;
             roll.Apply();
 
-            // Nothing on the title can be pressed while the names pass; any key or click ends the roll.
+            // The roll owns pointer input until the school marks leave the screen.
             var cover = Rect("Credits hold", page, Vector2.zero, Vector2.zero);
             cover.anchorMin = Vector2.zero; cover.anchorMax = Vector2.one;
             cover.gameObject.AddComponent<Image>().color = Color.clear;
@@ -144,13 +153,15 @@ namespace GoGhost.Duel
                 if (creditsWindow != null) Destroy(creditsWindow);
                 return;
             }
-            if (age < .3 || wipePending) return;
-            var keyboard = Keyboard.current; var mouse = Mouse.current;
-            bool pressed = keyboard != null && keyboard.anyKey.wasPressedThisFrame
-                || mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
-            if (!pressed) return;
-            creditsRoll = false;
-            Show();
+            if (age < 0) return;
+            game.SetCreditsMusic(1.35f * Mathf.Clamp01((CreditsSeconds - (float)age) / 1.6f));
+            if (nextCreditsLine < CreditsLines.Length && age >= CreditsLines[nextCreditsLine].at)
+            {
+                // If rendering was suspended, resume at the current beat.
+                while (nextCreditsLine + 1 < CreditsLines.Length && age >= CreditsLines[nextCreditsLine + 1].at)
+                    nextCreditsLine++;
+                game.CurrentVoice.PlayLine(CreditsLines[nextCreditsLine++].key);
+            }
         }
     }
 

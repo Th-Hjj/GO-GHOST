@@ -19,6 +19,8 @@ public static partial class BossEncounterSmoke
         GameProgress.Cleared = false;
         yield return CheckSaveRecovery();
         if (saveRecoveryOnly) yield break;
+        Require(!GameProgress.Cleared && CurrentPage().Find("Frame/GHOST/Pointer area") != null,
+            "The title projection was missing on an uncleared run.");
         yield return Click("New Game");
         yield return Click("ConfirmNewGame");
         yield return WaitFor(() => AvailableButton("ChooseNormal") != null, "Missing standalone difficulty page.");
@@ -170,7 +172,14 @@ public static partial class BossEncounterSmoke
         int finalHealth = game.Player.CurrentHealth;
         game.Player.TakeDamage(100000, finalBoss.gameObject);
         Require(game.Player.CurrentHealth == finalHealth && !finalBoss.Running, "Damage continued during victory.");
+        yield return WaitFor(() => game.Phase == DuelPhase.Between && game.PendingDialogue == "Mission three complete.",
+            "Missing Happy's Mission 3 clearance before the ending.");
+        Require(!GameSave.Exists && GameProgress.Cleared, "Final clearance did not settle the run.");
         yield return WaitFor(() => game.Phase == DuelPhase.Complete, "Missing final completion page.");
+        var endingVoice = Field<HandlerVoice>(game, "handler");
+        var endingClip = Resources.Load<AudioClip>("Handler/FinalCongratulations");
+        yield return WaitFor(() => endingClip != null && Field<AudioSource>(endingVoice, "speaker").clip == endingClip
+            && endingVoice.Audible && game.PendingDialogue == null, "Missing voice-only congratulations on the ending.");
         var texts = CurrentPage().GetComponentsInChildren<TMP_Text>();
         foreach (var line in new[] { "You've", "Finished", "The Game!" })
             Require(Array.Exists(texts, text => text.text == line), "Missing ending text: " + line);

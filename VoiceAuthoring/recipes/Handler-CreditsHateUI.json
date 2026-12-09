@@ -1,0 +1,23 @@
+{
+  "mode": "Dry",
+  "source": "VoiceAuthoring/media/738d51175e6d627eb0b51f8f5a3c86b66a9336f26a81236c533c4a4031b6b1af.wav",
+  "reference": "",
+  "text": "I hate UI.",
+  "pronunciations": "ui j ˌ u ˈ I",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "gain": 0.0,
+  "melody": 0.0,
+  "stress": 0.0,
+  "timing": 0.0,
+  "edits": [],
+  "independent": false,
+  "overrideTone": true,
+  "electronic": 0.15,
+  "nearDb": -1.0,
+  "spaceDb": 1.8,
+  "bossSub": 0.42,
+  "bossDrive": 1.9,
+  "happySub": 0.42,
+  "happyDrive": 1.9
+}

@@ -422,10 +422,12 @@ namespace GoGhost.Duel
             // The result holds the fight on a stopped combat clock, so these lines reveal in real time.
             if (wave == 1) SpeakSequence("Handler/WaveOneClear", advance, realtime: true);
             else if (wave == 2) SpeakSequence("Handler/WaveTwoClear", advance, realtime: true);
+            else if (wave == DuelGame.FinalBossWave) SpeakSequence("Handler/WaveThreeClear", advance, realtime: true);
             else if (wave == DuelGame.BonusWave) SpeakSequence("Handler/BonusClear", advance, realtime: true);
         }
 
         internal void PlayLine(string name) => PlayRecordedLine(name, waitForPage: false);
+        internal void PlayPageLine(string name) => PlayRecordedLine(name, waitForPage: true);
 
         void PlayRecordedLine(string name, bool waitForPage)
         {

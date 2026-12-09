@@ -390,6 +390,18 @@
       "transcribed": false
     },
     {
+      "key": "Handler/WaveThreeClear",
+      "label": "Mission 3 clear",
+      "text": "Mission three complete.",
+      "locked": false
+    },
+    {
+      "key": "Handler/FinalCongratulations",
+      "label": "Finished game · voice only",
+      "text": "Congratulations.",
+      "locked": false
+    },
+    {
       "key": "Handler/BonusClear",
       "label": "Bonus clear 1",
       "text": "Contract complete.",
@@ -659,6 +671,42 @@
       "key": "Handler/EditorActionD01",
       "label": "Rule editor - Dodge",
       "text": "Dodge away from an attack or toward an enemy.",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsDrawFace",
+      "label": "Credits 1 · drawing a face",
+      "text": "Why nobody noticed that you can draw your face?",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsSmash",
+      "label": "Credits 2 · Smash Bros",
+      "text": "What do you mean this game is Smash Bros?",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsThirdPerson",
+      "label": "Credits 3 · third person",
+      "text": "You are the third person to say this game is similar to Smash Bros... Fine..",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsSleep",
+      "label": "Credits 4 · weapons and sleep",
+      "text": "Sorry, there's no weapon system because I need some sleep.",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsHateUI",
+      "label": "Credits 5 · UI",
+      "text": "I hate UI.",
+      "locked": false
+    },
+    {
+      "key": "Handler/CreditsPet",
+      "label": "Credits 6 · pet system",
+      "text": "Would it be nice to have a pet system?",
       "locked": false
     }
   ]

@@ -37,17 +37,17 @@ namespace GoGhost.Duel
             victorySettledTime = settled ? victorySettledTime + Time.deltaTime : 0;
             if (victoryElapsed < VictorySlowSeconds || victorySettledTime < .10f) return;
             Time.timeScale = 1;
-            if (Wave == FinalBossWave)
-            {
-                ClearEncounter();
-                SetPhase(DuelPhase.Complete);
-                sounds?.Play(Sfx.Victory);
-                return;
-            }
             HoldResult(false);
             SetPhase(Wave == BonusWave ? DuelPhase.Complete : DuelPhase.Between);
             sounds?.Play(Sfx.Victory);
-            if (Wave == 2)
+            if (Wave == FinalBossWave)
+                handler.WaveCleared(Wave, () =>
+                {
+                    ClearEncounter();
+                    SetPhase(DuelPhase.Complete);
+                    handler.PlayPageLine("Handler/FinalCongratulations");
+                });
+            else if (Wave == 2)
                 handler.WaveCleared(2, () =>
                 {
                     ClearEncounter();

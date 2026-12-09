@@ -16,13 +16,14 @@ namespace GoGhost.Duel
         internal bool DialogueAllowsPreparationNavigation => OnPreparationPage && !DialogueSpeaking;
         internal int DialogueVisibleCharacters => CurrentVoice.VisibleCharacters;
         // True when a click would move on to the next line; the dialogue box shows its continue mark.
+        bool WaitForDialogueVoice => Phase == DuelPhase.Training || (Phase == DuelPhase.Between && Wave == FinalBossWave);
         internal bool DialogueCanAdvance => PendingDialogue != null && !Paused && DialogueReady
-            && !(Phase == DuelPhase.Training && DialogueSpeaking);
+            && !(WaitForDialogueVoice && DialogueSpeaking);
         public void AcknowledgeDialogue()
         {
             if (Paused || DeveloperToolsOpen || PendingDialogue == null) return;
             if (Phase == DuelPhase.Training || InvasionHeld) input?.SuppressUiFireUntilRelease();
-            CurrentVoice.Acknowledge(waitForVoice: Phase == DuelPhase.Training);
+            CurrentVoice.Acknowledge(waitForVoice: WaitForDialogueVoice);
         }
 
         public void ContinueToWaveTwo()

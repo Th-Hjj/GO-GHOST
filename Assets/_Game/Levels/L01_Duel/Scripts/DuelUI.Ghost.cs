@@ -4,14 +4,13 @@ using UnityEngine.UI;
 
 namespace GoGhost.Duel
 {
-    // After the ending, the last T hides a projection. Its cursor is the hint even when the figure is off.
+    // The last T hides a projection. Its cursor is the hint even when the figure is off.
     public sealed partial class DuelUI
     {
         bool titleGhostVisible;
 
         void BuildTitleGhost(RectTransform frame, RectTransform logo)
         {
-            if (!GameProgress.Cleared) return;
             // The middle of the T's bar on the 1600 x 900 frame, and the page's units per world unit.
             const float k = 56;
             var holder = Rect("GHOST", frame, new Vector2(165, 170), Vector2.zero);
@@ -87,7 +86,7 @@ namespace GoGhost.Duel
             if (body == null) return;
             if (!interaction.blocksRaycasts)
             {
-                // Skipping the opening or the credits also advances the actual logo animation.
+                // The hidden switch becomes available once the actual logo has landed.
                 if (logoGroup == null) logo.TryGetComponent(out logoGroup);
                 if (logoGroup == null || logoGroup.alpha < .999f || Mathf.Abs(logo.localScale.x - 1) >= .001f) return;
                 interaction.blocksRaycasts = true;

@@ -132,7 +132,7 @@ namespace GoGhost.Duel
                 }
                 titleWindLevel = Mathf.Min(titleWindLevel, wind); titleHumLevel = Mathf.Min(titleHumLevel, hum);
             }
-            if (logoUp)
+            if (logoUp || creditsRoll)
             {
                 // Leave room for the soft opening of the title theme. Muting Music restores the ambience.
                 float duck = Mathf.Clamp01(GameSettings.MusicScale * 3f);

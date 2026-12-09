@@ -1,0 +1,49 @@
+{
+  "mode": "Synthesize",
+  "source": "VoiceAuthoring/media/21c3aa910ab77a9808147d30212f3b8afbe9c4e93ded52ef4686228129ba7ed6.wav",
+  "reference": "",
+  "text": "Congratulations, we made it.",
+  "pronunciations": "congratulations k ə n ɡ ɹ ˌ æ ʧ ə l ˈ A ʃ ə n z",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "gain": 0.0,
+  "melody": 0.0,
+  "stress": 0.0,
+  "timing": 0.0,
+  "edits": [
+    {
+      "label": "Congratulations",
+      "start": 0.05,
+      "end": 1.035,
+      "stretch": 1.0,
+      "pitch": 0.0,
+      "gain": 0.0,
+      "gapMs": 165
+    },
+    {
+      "label": "we",
+      "start": 1.08,
+      "end": 1.2,
+      "stretch": 1.1,
+      "pitch": 0.0,
+      "gain": 0.8,
+      "gapMs": 0
+    },
+    {
+      "label": "made it",
+      "start": 1.2,
+      "end": 1.58,
+      "stretch": 1.09,
+      "pitch": 0.0,
+      "gain": 0.0,
+      "gapMs": 0
+    }
+  ],
+  "independent": false,
+  "overrideTone": false,
+  "electronic": 0.15,
+  "nearDb": 0.0,
+  "spaceDb": 0.0,
+  "bossSub": 0.42,
+  "bossDrive": 1.9
+}

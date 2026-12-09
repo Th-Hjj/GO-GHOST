@@ -137,9 +137,11 @@ namespace GoGhost.Duel
         }
 
         /// <summary>Starts the preparation loop, or keeps it running across preparation pages.</summary>
-        public void PlayPreparation(bool testRoom)
+        public void PlayPreparation(bool testRoom) => PlayPreparationAtLevel(testRoom ? TestRoomLevel : 1f);
+
+        internal void PlayPreparationAtLevel(float level)
         {
-            preparationTarget = testRoom ? TestRoomLevel : 1f;
+            preparationTarget = level;
             if (PreparationPlaying) { targetFade = 1; return; }
             // The menu over a preparation page pauses the listener; this loop plays on under it.
             preparationLevel = preparationTarget;

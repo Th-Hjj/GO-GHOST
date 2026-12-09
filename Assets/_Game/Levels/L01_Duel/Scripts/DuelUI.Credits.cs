@@ -23,7 +23,7 @@ namespace GoGhost.Duel
             (null, "Student Assistant", new[] { "Livia Tseng" }, 1, false),
             (null, "Playtesters", new[]
             {
-                "Amie", "Ashley", "Ashley",
+                "Amie", "Ashley",
                 "Brandon", "Christopher", "CJ",
                 "Elisa", "Ethan", "Jasiah",
                 "Jayson", "Josh", "Kaitlin",

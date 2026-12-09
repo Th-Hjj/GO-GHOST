@@ -2,7 +2,7 @@
 
 ## 2026-12-08 — Rule editor polish and playtester credits
 
-Removed the encounter sound that played when a rule took control. In the rule editor, Happy's footer closes when there is no line or option description to display. An empty sentence card on the other side uses the secondary text colour so it still reads as selectable. Credits now list all 21 playtesters by first name, with a separate entry for each Ashley.
+Removed the encounter sound that played when a rule took control. In the rule editor, Happy's footer closes when there is no line or option description to display. An empty sentence card on the other side uses the secondary text colour so it still reads as selectable. Credits display 20 first names, with Ashley listed once.
 
 ## 2026-12-08 — GHOST title projection
 

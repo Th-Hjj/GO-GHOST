@@ -17,6 +17,7 @@ namespace GoGhost.Duel
         public GameDifficulty difficulty;
         public bool[] profiles;
         public bool tutorialDone;
+        public string tutorialLine;
         public string runId;
         public OperationRules[] operations;
         // Since v2 the complete drawing and progress commit together in one file.
@@ -343,8 +344,8 @@ namespace GoGhost.Duel
 
     public sealed partial class DuelGame
     {
-        bool savingRun, faceSaved, greeted, tutorialDone;
-        string savedRunId;
+        bool savingRun, faceSaved, tutorialDone;
+        string savedRunId, tutorialLine;
         bool saveFailed, savedRulesNeedRepair;
         public string SaveNotice { get; private set; }
 
@@ -388,17 +389,25 @@ namespace GoGhost.Duel
             return true;
         }
 
-        // Written after Upload, on every rule change, when a mission is cleared and on leaving for the menu.
+        void SaveTutorialCheckpoint(string line)
+        {
+            bool done = line == null;
+            if (tutorialDone == done && tutorialLine == line) return;
+            tutorialDone = done;
+            tutorialLine = line;
+            SaveGame();
+        }
+
         void SaveGame()
         {
             if (!savingRun || Appearance == null) return;
-            if (greeted && !handler.TutorialRunning) tutorialDone = true;
             if (PlayMetrics.Run != null) savedRunId = PlayMetrics.Run.runId;
             int reached = Phase == DuelPhase.Between ? Wave + 1 : Wave;
             var data = new SaveData
             {
                 name = Appearance.Name, wave = Mathf.Clamp(reached, 1, FinalBossWave), profiles = (bool[])profileOpened.Clone(),
-                tutorialDone = tutorialDone, runId = savedRunId, operations = DraftLoadout.Copy().Operations, difficulty = Difficulty
+                tutorialDone = tutorialDone, tutorialLine = tutorialLine, runId = savedRunId,
+                operations = DraftLoadout.Copy().Operations, difficulty = Difficulty
             };
             if (GameSave.Write(data, faceSaved ? null : Appearance.ExportPng()))
             {
@@ -449,15 +458,26 @@ namespace GoGhost.Duel
             if (face != null) Appearance.ImportPng(face);
             savingRun = true;
             faceSaved = face != null;
-            tutorialDone = data.tutorialDone;
-            greeted = false;
+            tutorialDone = data.tutorialDone || Wave > 1;
+            tutorialLine = data.tutorialLine;
+            if (!tutorialDone && string.IsNullOrEmpty(tutorialLine))
+            {
+                // Older slots have no line marker. Only use visit counts from this exact run.
+                var history = PlayMetrics.Run;
+                bool sameRun = history != null && history.runId == data.runId;
+                if (loadout.TotalRules > 1 || (loadout.TotalRules > 0 && sameRun && history.rulesAdded > 0))
+                    tutorialLine = profileOpened[1] ? HandlerVoice.StartMissionLine : HandlerVoice.ProfileLine;
+                else if (sameRun && history.guidedTestRoomVisits > 0)
+                    tutorialLine = HandlerVoice.AddRuleLine;
+                else if (loadout.TotalRules > 0)
+                    tutorialLine = HandlerVoice.TestRoomLine;
+            }
             FirstConfiguration = !tutorialDone;
             if (tutorialDone) handler.RestoreSpeakerName(); else handler.ResetSpeakerName();
             PlayMetrics.SetName(Appearance.DisplayName, true);
             SetPhase(DuelPhase.Configure);
             if (tutorialDone) return;
-            handler.PlayGreeting(Appearance.Name, DraftLoadout.TotalRules == 0 ? ui.InstallTutorialJumpRule : (System.Action)null);
-            greeted = true;
+            handler.PlayGreeting(Appearance.Name, DraftLoadout.TotalRules == 0 ? ui.InstallTutorialJumpRule : (System.Action)null, tutorialLine);
         }
     }
 }

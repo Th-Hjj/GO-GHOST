@@ -286,6 +286,7 @@ Thomas confirmed on 2026-11-12 that the game needs a save. The rules below are b
 - **One slot, saved automatically.** There is no Save button and no slot screen.
 - **What is stored:** the drawn face, name, difficulty, equipped rules in order, mission reached, and which tutorial lines and dossier briefings have already played. Earlier saves open on Normal.
 - **When it is written:** after Upload, whenever a rule is confirmed, removed or reordered, and when a mission is cleared.
+- **Tutorial resume:** Continue replays the current introductory line. Once the guided Test Room has opened, Continue points to Add Rule. An unfinished draft returns to that prompt. A confirmed rule is saved with the Target Profile prompt, and visiting the dossier advances the checkpoint to Start Mission.
 - **Continue** opens the preparation page of the mission reached. A fight in progress is never stored, so quitting mid-fight returns to that mission's preparation. Injected rules and phase-two retry state are not stored.
 - **Main Menu** from the menu or a result needs no confirmation, because only the current fight is lost.
 - **Finishing the game** removes the save. The title then shows New Game alone.

@@ -21,6 +21,7 @@ namespace GoGhost.Duel
                     else PlayMetrics.Run.freeTestRoomVisits++;
                 }
                 CreateEncounter(true);
+                if (guided) SaveTutorialCheckpoint(HandlerVoice.AddRuleLine);
             });
         }
 

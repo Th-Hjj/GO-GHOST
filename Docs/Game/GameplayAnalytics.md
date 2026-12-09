@@ -1,6 +1,6 @@
 # Gameplay Analytics
 
-Thomas, 2026-10-29: one independent record per New Game, identified by the character nickname. No participant numbering or cross-run player account. Schema 5 includes all three numbered missions through the winning hit on the Final Boss (Thomas, 2026-11-19). F8 has Tuning / Missions / Analytics, with Fight / Run / Actions / History views.
+Thomas, 2026-10-29: one independent record per New Game, identified by the character nickname. No participant numbering or cross-run player account. Schema 5 includes all three numbered missions through the winning hit on the Final Boss (Thomas, 2026-11-19). In the Editor and development builds, F8 opens Tuning / Missions / Analytics, with Fight / Run / Actions / History views.
 
 ## What is recorded
 

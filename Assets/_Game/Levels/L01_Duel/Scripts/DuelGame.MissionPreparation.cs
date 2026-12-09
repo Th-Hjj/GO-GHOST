@@ -29,6 +29,7 @@ namespace GoGhost.Duel
             ProfilePage = profileLines.Length;
             profileOpened[Wave] = true;
             SetPhase(DuelPhase.TargetProfile);
+            if (handler.Focus == TutorialFocus.TargetProfile) SaveTutorialCheckpoint(HandlerVoice.StartMissionLine);
             if (first) profileReading = StartCoroutine(ReadProfile());
         }
 

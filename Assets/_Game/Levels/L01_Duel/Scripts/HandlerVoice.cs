@@ -22,6 +22,8 @@ namespace GoGhost.Duel
         const double InstallSpeechDelay = 1.4;
         internal TutorialFocus Focus { get; private set; }
         internal bool CanOpenRuleEditor => !tutorialActive || Focus is TutorialFocus.AddRule or TutorialFocus.StartMission;
+        internal bool TeachingRuleEditor => Focus is TutorialFocus.EditorIntro or TutorialFocus.Condition or TutorialFocus.Action
+            or TutorialFocus.Relation or TutorialFocus.Pick or TutorialFocus.Confirm;
         internal bool CanEnterTestRoom => !tutorialActive || Focus is TutorialFocus.EnterTestRoom or TutorialFocus.StartMission;
         internal bool CanStartMission => !tutorialActive || Focus == TutorialFocus.StartMission;
         bool suspended;
@@ -142,16 +144,30 @@ namespace GoGhost.Duel
             speaker.priority = 32;
         }
 
-        internal void PlayGreeting(string nickname, Action installExample)
+        // The saved line is always playable from the overview. An unconfirmed editor draft
+        // resumes at Add Rule; the saved configuration contains only confirmed rules.
+        internal Action<string> TutorialCheckpointChanged;
+        internal const string AddRuleLine = "Handler/TutorialIntro9";
+        internal const string TestRoomLine = "Handler/TutorialPreparationEnterTest";
+        internal const string ProfileLine = "Handler/TutorialPreparationProfile";
+        internal const string StartMissionLine = "Handler/TutorialPreparationStart";
+
+        internal void PlayGreeting(string nickname, Action installExample, string fromLine = null)
         {
             speaker.volume = VoiceStudioCatalog.Current.Volume(false) * GameSettings.VoiceScale;
             tutorialActive = true;
             editorIntroSpoken = editorExplained = confirmSpoken = false;
             Focus = TutorialFocus.None;
-            // Every player hears the same recorded greeting.
-            SpeakDialogue("Handler/Greeting");
+            int intro = Array.IndexOf(IntroTutorialKeys, fromLine);
+            int postRule = Array.IndexOf(PostRuleTutorialKeys, fromLine);
+            if (intro >= Array.IndexOf(IntroTutorialKeys, "Handler/TutorialIntro3") || fromLine == AddRuleLine || postRule >= 0)
+                RestoreSpeakerName();
+            if (intro >= 0) { PlayTutorialIntro(installExample, intro); return; }
+            if (fromLine == AddRuleLine) { PromptAddRule(); return; }
+            if (postRule >= 0) { PlayPostRuleTutorial(postRule); return; }
+
+            SpeakDialogue("Handler/Greeting", () => PlayTutorialIntro(installExample, 0));
             StartCoroutine(AutoAdvance(dialogueId));
-            StartCoroutine(ConfigurationTutorial(installExample));
         }
 
         internal void RuleEditorOpened()
@@ -251,8 +267,7 @@ namespace GoGhost.Duel
                 readingRuleDescription = false;
                 speaker.Stop();
             }
-            if (Focus is not (TutorialFocus.EditorIntro or TutorialFocus.Condition or TutorialFocus.Action or TutorialFocus.Relation
-                or TutorialFocus.Pick or TutorialFocus.Confirm)) return;
+            if (!TeachingRuleEditor) return;
             EndTutorialPage();
             if (!installed)
             {
@@ -260,11 +275,7 @@ namespace GoGhost.Duel
                 return;
             }
             pageSpeechAt = Math.Max(pageSpeechAt, AudioSettings.dspTime + InstallSpeechDelay);
-            SpeakKeys(PostRuleTutorialKeys, () =>
-            {
-                tutorialActive = false;
-                Focus = TutorialFocus.None;
-            });
+            PlayPostRuleTutorial(0);
         }
 
         internal void ReturnFromPreparationVisit(DuelPhase visited)
@@ -334,33 +345,48 @@ namespace GoGhost.Duel
             "Handler/TutorialIntroJump",
             "Handler/TutorialIntroAssist",
             "Handler/TutorialPreparationTest",
-            "Handler/TutorialPreparationEnterTest",
+            TestRoomLine,
         };
         static readonly string[] PostRuleTutorialKeys =
         {
-            "Handler/TutorialPreparationProfile",
-            "Handler/TutorialPreparationStart",
+            ProfileLine,
+            StartMissionLine,
         };
 
-        IEnumerator ConfigurationTutorial(Action installExample)
+        void PlayTutorialIntro(Action installExample, int start)
         {
-            while (suspended || PendingDialogue != null) yield return null;
-            SpeakKeys(IntroTutorialKeys, () => SpeakDialogue("Handler/TutorialIntro9"), installExample: installExample, auto: true);
+            SpeakKeys(IntroTutorialKeys, start, PromptAddRule, installExample, auto: true);
         }
 
-        void SpeakKeys(string[] keys, Action finished = null, Action installExample = null, bool auto = false, bool realtime = false)
+        void PromptAddRule()
         {
-            int index = 0;
+            SpeakDialogue(AddRuleLine);
+            TutorialCheckpointChanged?.Invoke(AddRuleLine);
+        }
+
+        void PlayPostRuleTutorial(int start)
+        {
+            SpeakKeys(PostRuleTutorialKeys, start, () =>
+            {
+                tutorialActive = false;
+                Focus = TutorialFocus.None;
+                TutorialCheckpointChanged?.Invoke(null);
+            });
+        }
+
+        void SpeakKeys(string[] keys, int index, Action finished, Action installExample = null, bool auto = false)
+        {
             void Next()
             {
                 if (index < keys.Length)
                 {
                     string key = keys[index++];
-                    SpeakDialogue(key, Next, realtime);
+                    SpeakDialogue(key, Next);
                     // Wait for the player to enter the Test Room or open the rule editor instead of auto-advancing past it.
                     if ((auto && Focus is not (TutorialFocus.AddRule or TutorialFocus.EnterTestRoom)) || Focus == TutorialFocus.TestLoadout)
                         StartCoroutine(AutoAdvance(dialogueId));
                     if (key == "Handler/TutorialIntroJump") installExample?.Invoke();
+                    TutorialCheckpointChanged?.Invoke(key);
                     return;
                 }
                 finished?.Invoke();

@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Tutorial resume, volume controls and F8
+
+Continue resumes Happy's current introduction or the next preparation task. A guided Test Room visit, a confirmed rule and a dossier visit each advance the saved checkpoint. Leaving the rule editor before Confirm keeps the equipped rules and returns to Add Rule. Older slots recover the nearest recorded step. The ten visible cells on all four volume bars now select 10 through 100, with mute at the left edge. The F8 developer shortcut is compiled into the Editor and development players only.
+
+An isolated Unity 6000.6.0f1 Play Mode run exercised Continue during the introduction, after practice in an older slot, before and after confirming a rule, after the dossier and after starting the mission. All four bars passed pointer checks for every cell, direct clicks, dragging and mute. A virtual F8 opened and closed the editor panel, and the existing save recovery check passed. Report in `Logs/BossEncounter/Save-20261209-072443-7f4f24/`. An ordinary Windows build succeeded with zero build errors. Its game assembly contains no F8 key read and retains the F9 read.
+
 ## 2026-12-08 — Rule editor polish and playtester credits
 
 Removed the encounter sound that played when a rule took control. In the rule editor, Happy's footer closes when there is no line or option description to display. An empty sentence card on the other side uses the secondary text colour so it still reads as selectable. Credits display 20 first names, with Ashley listed once.

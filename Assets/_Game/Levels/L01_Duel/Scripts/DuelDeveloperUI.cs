@@ -37,13 +37,15 @@ namespace GoGhost.Duel
         TMP_Text developerStatus;
         public bool DeveloperShortcutConsumed=>developerShortcutFrame==Time.frameCount;
 
-        // Runs before the input reader and physical action components, including in release players.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Consume the developer shortcut before player input in development sessions.
         void Update()
         {
             if(game==null||Keyboard.current==null)return;
             if(Keyboard.current.f8Key.wasPressedThisFrame||(game.DeveloperToolsOpen&&Keyboard.current.escapeKey.wasPressedThisFrame))
             {developerShortcutFrame=Time.frameCount;game.ToggleDeveloperTools();}
         }
+#endif
 
         void BuildDeveloperTools()
         {

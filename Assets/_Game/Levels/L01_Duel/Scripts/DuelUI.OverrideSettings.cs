@@ -529,7 +529,8 @@ namespace GoGhost.Duel
         void Follow(PointerEventData data)
         {
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, data.position, data.pressEventCamera, out var point)) return;
-            int next = Mathf.Clamp(Mathf.RoundToInt((point.x - Left) / Width * Cells.Length), 0, Cells.Length);
+            // The padding at the left is mute. Each band up to the next gap fills its cell.
+            int next = Mathf.Clamp(Mathf.CeilToInt((point.x - Left) / Width * Cells.Length), 0, Cells.Length);
             if (next == level) return;
             level = next;
             Changed?.Invoke(level);

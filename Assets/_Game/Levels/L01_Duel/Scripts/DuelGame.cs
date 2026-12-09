@@ -83,6 +83,7 @@ namespace GoGhost.Duel
             if (combatPrefab != null && gunnerPrefab != null && swordsmanPrefab != null) InitializeDeveloperTuning();
             else Debug.LogError("DuelGame is missing an encounter prefab reference.", this);
             handler = gameObject.AddComponent<HandlerVoice>();
+            handler.TutorialCheckpointChanged = SaveTutorialCheckpoint;
             preparationVoice = gameObject.AddComponent<HandlerVoice>();
             ResetCharacterAppearance();
             ui = gameObject.AddComponent<DuelUI>();
@@ -121,7 +122,7 @@ namespace GoGhost.Duel
             handler.ResetSpeakerName();
             ClearEncounter("new_game");
             PlayMetrics.ResetRun(difficulty.ToString(), tutorialWanted ? "On" : "Off");
-            savingRun = true; faceSaved = greeted = tutorialDone = false; savedRunId = null;
+            savingRun = true; faceSaved = tutorialDone = false; savedRunId = tutorialLine = null;
             metricsWaveJumpPending = false;
             Wave = 1;
             Difficulty = difficulty;
@@ -161,7 +162,6 @@ namespace GoGhost.Duel
             }
             SetPhase(DuelPhase.Configure);
             handler.PlayGreeting(Appearance.Name, installStarterRule ? ui.InstallTutorialJumpRule : (System.Action)null);
-            greeted = true;
         }
         internal HandlerVoice ConfigurationVoice => handler;
         public void SetDraft(int module, bool automatic)
@@ -174,6 +174,9 @@ namespace GoGhost.Duel
             if(Phase!=DuelPhase.Configure||Paused)return;
             edit(DraftLoadout);
             PlayMetrics.RecordConfiguration(DraftLoadout, change);
+            // Commit the next prompt and the confirmed rule in the same save.
+            if (handler.TeachingRuleEditor && (change == "add" || change == "edit"))
+                tutorialLine = HandlerVoice.ProfileLine;
             SaveGame();
             ui.Show();
         }
@@ -189,6 +192,8 @@ namespace GoGhost.Duel
         }
         void CreateEncounter(bool training, bool fadePreparation = false)
         {
+            if (!training && Phase == DuelPhase.Configure && savingRun && !tutorialDone)
+                SaveTutorialCheckpoint(null);
             ClearEncounter();
             ApplyPlatformLayout(training);
             lockedLegs = lockedArms = lockedSpine = false;

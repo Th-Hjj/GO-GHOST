@@ -44,7 +44,9 @@ namespace GoGhost.Duel
             string readingLine = !show && game.Phase == DuelPhase.TargetProfile && !game.Paused && !game.DeveloperToolsOpen
                 ? game.ProfileReadingText : null;
             bool reading = readingLine != null;
-            bool wanted = show || ruleEditorOpen || reading;
+            string description = ruleEditorOpen && hoveredRuleOption != null && hoveredRuleOption.isActiveAndEnabled
+                ? hoveredRuleOption.Description : null;
+            bool wanted = show || !string.IsNullOrEmpty(description) || reading;
             if (!wanted && dialogueOverlay == null) return;
             if (dialogueOverlay == null)
             {
@@ -77,8 +79,6 @@ namespace GoGhost.Duel
                 float left = game.Phase == DuelPhase.Configure ? dialogueFooterLeftInset : game.Phase == DuelPhase.TargetProfile ? 56 : 32;
                 ambientPanel.rectTransform.offsetMin = new Vector2(left, bottom);
                 ambientPanel.rectTransform.offsetMax = new Vector2(-right, bottom + 108);
-                string description = ruleEditorOpen && hoveredRuleOption != null && hoveredRuleOption.isActiveAndEnabled
-                    ? hoveredRuleOption.Description : null;
                 bool showDescription = !show || (TutorialChoiceOpen && description != null);
                 ambientDialogue.text = showDescription ? description ?? "" : game.PendingDialogue;
                 ambientSpeaker.text = showDescription ? (description == null ? "" : game.HappySpeakerName) : game.HappySpeakerName;

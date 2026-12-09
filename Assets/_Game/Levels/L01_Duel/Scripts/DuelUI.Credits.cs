@@ -23,13 +23,13 @@ namespace GoGhost.Duel
             (null, "Student Assistant", new[] { "Livia Tseng" }, 1, false),
             (null, "Playtesters", new[]
             {
-                "Amie Wang", "Ashley", "Ashley Li",
-                "Brandon", "Christopher Ho", "CJ Lino",
-                "Elisa Young", "Ethan Tran", "Jasiah Sims",
-                "Jayson Zhang", "Josh Lee", "Kaitlin Phung",
-                "Luis Gonzalez", "Martin Gong", "Ryan Pak",
-                "Sahil", "Samuel Wu", "Sarah",
-                "Steve", "Tomas Palmieri", "Xu Yang",
+                "Amie", "Ashley", "Ashley",
+                "Brandon", "Christopher", "CJ",
+                "Elisa", "Ethan", "Jasiah",
+                "Jayson", "Josh", "Kaitlin",
+                "Luis", "Martin", "Ryan",
+                "Sahil", "Samuel", "Sarah",
+                "Steve", "Tomas", "Xu",
             }, 3, false),
             (null, "Special Thanks", new[] { "John Billingsley", "Wen-Yu Chang", "Our CTIN 489 Classmates" }, 1, false),
         };

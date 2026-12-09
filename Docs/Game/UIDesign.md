@@ -183,7 +183,7 @@ One player stands on the right roof with their back to the camera, looking towar
 2. **Action step.** The condition choices close. Action groups appear under the Action card. Hovering an action highlights its body region.
 
 - Parameters open directly under the chosen option.
-- Completing one side moves to the other if it is still empty. Clicking a card returns to that side. Either side may be chosen first.
+- Completing one side moves to the other if it is still empty. Clicking a card returns to that side. Either side may be chosen first. An empty card on the other side uses TextDim. Happy's footer closes when there is no dialogue or option description to display.
 - Card states: empty and inactive is Surface with Disabled text; active is filled (Text for Condition, system colour for Action); filled and inactive is Neutral.
 - The arrow is #3A3A44 until the condition is complete, then Signal and moving.
 - Happy's box reads the hovered option or parameter chip's description (parameter hover added 2026-11-30). Cancel and Confirm sit bottom right; Confirm is disabled until the rule is complete.

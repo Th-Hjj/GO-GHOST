@@ -160,7 +160,7 @@ namespace GoGhost.Duel
             // Full colour only invites a choice. Once a side holds one, its card rests and the choices below carry the colour.
             bool lit = active && !filled;
             Color fill = lit ? activeFill : filled ? OverridePalette.Neutral : OverridePalette.Surface;
-            Color ink = lit ? OverridePalette.Ink : filled ? restInk : OverridePalette.Disabled;
+            Color ink = lit ? OverridePalette.Ink : filled ? restInk : OverridePalette.TextDim;
             // The card leans exactly as the rows under it do, so their edges can share one line.
             slab.color = fill; slab.Cut = size.y * PickSlant; slab.raycastTarget = false;
             const float pad = 46;

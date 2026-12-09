@@ -12,14 +12,14 @@ public enum Sfx
     DrawPrepare = 18, DashCut = 19, ReturnPrepare = 20, GuardBlock = 21,
     Footstep = 22, Land = 23, Reload = 24, BossDefeat = 25, EmpBurst = 26,
     AxeFlight = 27, AxePlant, JabAir, HeavyFist, AxeSwing, MeteorGround, AxeCommand, EmpGather,
-    EnemyHit, RuleTrigger
+    EnemyHit, RuleTrigger, Headshot
 }
 
 /// <summary>One existing attempt/menu sound scope; only accepted public events request cues.</summary>
 [RequireComponent(typeof(PresentationOneShot))]
 public sealed class SfxSet : MonoBehaviour
 {
-    public const int CueCount = (int)Sfx.RuleTrigger + 1;
+    public const int CueCount = (int)Sfx.Headshot + 1;
     [Tooltip("Indexed by Sfx. Original ten indices are unchanged; Boss cues are appended.")]
     [SerializeField] private AudioClip[] clips = new AudioClip[CueCount];
     [SerializeField] private float gain = 1f;
@@ -169,7 +169,7 @@ public sealed class SfxSet : MonoBehaviour
             case Sfx.DrawPrepare: case Sfx.ReturnPrepare: return 32;
             case Sfx.BeamCharge: case Sfx.BeamFire: case Sfx.DashCut: return 48;
             case Sfx.PlayerHurt: case Sfx.Victory: case Sfx.Defeat: case Sfx.RuleTrigger: return 64;
-            case Sfx.EnemyHit: return 96;
+            case Sfx.EnemyHit: case Sfx.Headshot: return 96;
             case Sfx.Footstep: return 224;
             case Sfx.BulletHit: case Sfx.Land: return 192;
             default: return 128;
@@ -184,7 +184,7 @@ public sealed class SfxSet : MonoBehaviour
             case Sfx.Shot: return .38f;
             case Sfx.BossBurst: return .38f;
             case Sfx.BulletHit: return .24f;
-            case Sfx.EnemyHit: return .38f;
+            case Sfx.EnemyHit: case Sfx.Headshot: return .38f;
             case Sfx.RuleTrigger: return .40f;
             case Sfx.PlayerHurt: return .72f;
             case Sfx.Glitch: return .42f;

@@ -4,10 +4,11 @@
 
 EnemyHit    a player's bullet removed enemy health: a hard crack over a short mid-range knock, with no low end,
             so it never reads as the player's own hurt cue.
+Headshot    the same recorded crack with a brighter, shorter knock and a brief metallic resonance.
 RuleTrigger a rule's action takes over: a rising intake, a drop, then a falling tone
             that smears into two echoes. Original synthesis, standard library only.
 
-Both are 48 kHz mono 16-bit, like the Final Boss cues. Change the numbers and run again.
+All three are 48 kHz mono 16-bit, like the Final Boss cues. Change the numbers and run again.
 """
 import math
 import os
@@ -74,6 +75,37 @@ def enemy_hit():
     save('EnemyHit', finish(high_pass(out, 140), .92, fade=.010))
 
 
+def headshot():
+    with wave.open(os.path.join(OUT, 'EnemyHit.wav'), 'rb') as source:
+        frames = source.getnframes()
+        dry = [v / 32768 for v in struct.unpack(f'<{frames}h', source.readframes(frames))]
+
+    # Excite two short resonances with the actual impact transient. Both decay inside one rapid-fire interval.
+    def resonance(frequency, decay):
+        damping = math.exp(-1 / (RATE * decay))
+        angle = TAU * frequency / RATE
+        coefficient = 2 * damping * math.cos(angle)
+        previous = older = 0.0
+        ring = []
+        for i, sample in enumerate(dry):
+            impulse = sample * math.exp(-i / (RATE * .003))
+            value = impulse * math.sin(angle) + coefficient * previous - damping ** 2 * older
+            ring.append(value)
+            older, previous = previous, value
+        peak = max(map(abs, ring)) or 1
+        return [x / peak for x in ring]
+
+    ring = resonance(2170, .021)
+    overtone = resonance(3310, .014)
+    mixed = []
+    for i, sample in enumerate(dry):
+        index = i * 1.35
+        j = int(index)
+        pitched = dry[j] + (dry[j + 1] - dry[j]) * (index - j) if j + 1 < frames else 0
+        mixed.append(.50 * sample + .55 * pitched + .34 * ring[i] + .16 * overtone[i])
+    save('Headshot', finish([math.tanh(1.55 * x) for x in mixed], .92, fade=.01))
+
+
 def rule_trigger():
     rng = random.Random(11)
     length, intake = .62, .085
@@ -117,4 +149,5 @@ def rule_trigger():
 
 if __name__ == '__main__':
     enemy_hit()
+    headshot()
     rule_trigger()

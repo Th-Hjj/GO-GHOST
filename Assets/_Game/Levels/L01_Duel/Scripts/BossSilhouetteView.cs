@@ -11,6 +11,7 @@ namespace GoGhost.Duel
             FrontCalf, FrontFoot, BackUpperArm, BackForearm, FrontUpperArm, FrontForearm, Weapon, Sheath }
         [SerializeField] BossKind visualKind;
         [SerializeField] SpriteRenderer[] parts = new SpriteRenderer[16];
+        internal SpriteRenderer HeadSprite => parts[(int)Part.Head];
         [SerializeField] Material tellMaterial, glowMaterial;
         BossAgent actor;
         bool ReduceAttackWarnings { get; set; }

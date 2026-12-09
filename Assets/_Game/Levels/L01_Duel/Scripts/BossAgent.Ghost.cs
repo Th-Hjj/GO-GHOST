@@ -50,8 +50,10 @@ namespace GoGhost.Duel
             ghostMaterial.SetColor("_Light", GhostHologram.Light);
             ghostMaterial.SetVector("_Window", new Vector4(1e6f, 1e6f, 0, 0));
             ghostPuppet = new OfficerVisual.Puppet { Floor = soles, Reach = reach + .16f, Facing = -1, Aim = Vector2.left };
-            ghostFigure.GetComponent<OfficerVisual>().ConfigurePuppet(ghostPuppet, GhostHologram.Body, GhostHologram.Gun,
+            var puppetView = ghostFigure.GetComponent<OfficerVisual>();
+            puppetView.ConfigurePuppet(ghostPuppet, GhostHologram.Body, GhostHologram.Gun,
                 GhostHologram.Core, NeuralPalette.Alpha(GhostHologram.Light, .5f), ghostMaterial);
+            InstallShotZones(puppetView.Part(LoadoutSlot.Brain));
         }
 
         // Removes everything but transforms, renderers, masks and the body view, in an order RequireComponent allows.

@@ -219,6 +219,13 @@ public class Projectile : MonoBehaviour
             return;
         }
 
+        other.TryGetComponent<ProjectileHitZones>(out var zones);
+        bool damageZone = zones != null && zones.IsDamageZone(other);
+        if (zones != null)
+        {
+            bool playerRound = !Deflected && (Actor == ProjectileActor.Player || Actor == ProjectileActor.InnerAI);
+            if (playerRound && other == zones.SolidBody || !playerRound && damageZone) return;
+        }
         var receiver = other.GetComponentInParent<IProjectileReceiver>();
         var previousOwner = owner;
         bool consumed = receiver != null && receiver.ReceiveProjectile(this, other);
@@ -230,7 +237,7 @@ public class Projectile : MonoBehaviour
         }
 
         // Guard/tell trigger volume is not a hurtbox when it declines this projectile.
-        if (other.isTrigger && other.GetComponentInParent<Enemy>() != null
+        if (!damageZone && other.isTrigger && other.GetComponentInParent<Enemy>() != null
             && other != other.GetComponentInParent<Enemy>().GetComponent<Collider2D>()) return;
 
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
@@ -252,16 +259,24 @@ public class Projectile : MonoBehaviour
                 var hitEnemy=damageable as Enemy;
                 int healthBefore=hitEnemy!=null?hitEnemy.CurrentHealth:0;
                 bool livingEnemy=hitEnemy!=null&&!hitEnemy.IsDead;
-                damageable.TakeDamage(damage, owner);
+                bool headshot = damageZone && other == zones.Head;
+                // Half-up rounding keeps 15 x 1.5 at 23 and a rapid round of 8 at 12.
+                int hitDamage = headshot ? Mathf.FloorToInt(damage * 1.5f + .5f) : damage;
+                damageable.TakeDamage(hitDamage, owner);
                 // Feedback follows the result: lost health reads as a hit, a refused contact stays quiet.
                 bool hurt=hitEnemy!=null&&hitEnemy.CurrentHealth<healthBefore;
+                if (hurt && headshot) zones.ShowHeadshot();
                 if (vfx != null)
                 {
                     if (hurt) vfx.EnemyHit(contact, -fullVelocity.normalized);
                     else vfx.BulletHit(contact, -fullVelocity.normalized);
                 }
                 // A real contact with a living enemy body; timeouts and cleanup stay silent.
-                if (sfx != null && damage > 0 && livingEnemy) sfx.Play(hurt ? Sfx.EnemyHit : Sfx.BulletHit);
+                if (sfx != null && damage > 0 && livingEnemy)
+                {
+                    var cue = hurt ? (headshot ? Sfx.Headshot : Sfx.EnemyHit) : Sfx.BulletHit;
+                    sfx.Play(cue);
+                }
                 if(accuracyOwner!=null && hurt)
                     accuracyOwner.RegisterHit(hitEnemy,hitEnemy.IsDead);
             }

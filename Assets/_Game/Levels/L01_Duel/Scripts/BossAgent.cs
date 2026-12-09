@@ -13,6 +13,7 @@ namespace GoGhost.Duel
         public int ActorId {get;private set;}
         public Enemy Health {get;private set;}
         public Collider2D Body {get;private set;}
+        ProjectileHitZones shotZones;
         public BossMotor2D Motor {get;private set;}
         public BossActionExecutor Actions {get;private set;}
         public BossSilhouetteView View {get;private set;}
@@ -47,6 +48,7 @@ namespace GoGhost.Duel
             Motor.Configure(profile.Motion,navigation);Motor.SetCombatEnabled(false);
             Perception=new BossPerception(player,profile);Tactics=new BossTactics(this);
             Actions.Configure(this);View?.Configure(this);
+            if (!IsGhost && View != null) InstallShotZones(View.HeadSprite);
             wasGrounded=Motor.Grounded;
             if(BossPerception.CanSee(player.transform.position,Body.bounds))PublishContact(true);
             if(PlayerRuleBodyVisible())lastPlayerRuleContact=CreateContact(true);
@@ -202,13 +204,21 @@ namespace GoGhost.Duel
             return right>=0&&left<=1&&top>=0&&bottom<=1;
         }
         public bool GuardBlocksRay(Vector2 origin,Vector2 point)=>Actions.GuardBlocksRay(origin,point);
+        void InstallShotZones(SpriteRenderer head)
+        {
+            if (head == null || !(Body is BoxCollider2D solid)) return;
+            shotZones = gameObject.AddComponent<ProjectileHitZones>();
+            shotZones.Initialize(solid, head);
+        }
+
         public bool ReceiveProjectile(Projectile shot,Collider2D contact)
         {
             if(Actions.ReceiveProjectile(shot,contact))return true;
+            bool hitsBody = contact == Body || (shotZones != null && shotZones.IsDamageZone(contact));
             // The Final Boss's raised fists stop a shot from the front.
-            if(contact==Body&&Axe!=null&&Axe.PhaseTwo&&Axe.Boxer!=null&&shot.Owner!=gameObject
+            if(hitsBody&&Axe!=null&&Axe.PhaseTwo&&Axe.Boxer!=null&&shot.Owner!=gameObject
                 &&Axe.Boxer.BlockShot(shot.GetComponent<Rigidbody2D>().linearVelocity,shot.transform.position))return true;
-            if(contact==Body){projectileContact=contact.ClosestPoint(shot.transform.position);projectileContactAt=Time.time;}
+            if(hitsBody){projectileContact=contact.ClosestPoint(shot.transform.position);projectileContactAt=Time.time;}
             return false;
         }
         public void Trace(string message)

@@ -19,7 +19,7 @@ Only enabled build scene and default Editor Play entry: `Assets/_Game/Levels/L01
 | `Assets/_Game/Shared/Scripts/Settings` | GameSettings: settings and key bindings |
 | `Assets/_Game/Shared/Scripts/Enemies` | Enemy, the Boss health and phase base |
 | `Assets/_Game/Shared/Scripts/Compatibility` | Retained serialized/API contracts and optional components used by original executors; [details](../Assets/_Game/Shared/Scripts/Compatibility/README.md) |
-| `Assets/_Game/Shared/Prefabs`, `Data`, `Audio`, `Fonts`, `Presentation` | Reused player/projectile, physics/data, sounds, fonts and presentation assets |
+| `Assets/_Game/Shared/Prefabs`, `Data`, `Audio`, `Fonts`, `Presentation`, `Icon` | Reused player/projectile, physics/data, sounds, fonts and presentation assets; the application icon written by `Tools/make_icon.py` |
 | `Assets/_Game/Editor/Build` | DuelBuild: open formal scene, set Play entry and explicit build commands |
 | `Assets/_Game/Editor/Playtest` | Manual wave and phase entries plus Check Game Flow, the end-to-end check with page captures (see `Docs/Game/README.md`, Maintenance) |
 | `Assets/_Game/Editor/Authoring` | Current Boss/presentation authoring tools |

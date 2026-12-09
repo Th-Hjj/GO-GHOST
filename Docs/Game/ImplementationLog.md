@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-09 — Application icon
+
+Thomas chose GG from four drawn directions and approved the refined drawing. `Tools/make_icon.py` writes eight PNGs (1024 to 16) into `Assets/_Game/Shared/Icon`; they import uncompressed with no mipmaps. Player Settings name them for Standalone, and the 1024 file as the default icon. The only change in `ProjectSettings.asset` is the icon list.
+
+In the editor `PlayerSettings.GetIcons` returned the eight files for Standalone and the 1024 file as the default. The small sizes were judged from enlarged renders, not from Explorer or the taskbar. NOT TESTED: no player was built, so the icon in the Windows executable and the Mac bundle's `PlayerIcon.icns` are unverified, and the 1.0.0 packages of 2026-12-08 do not contain it.
+
 ## 2026-12-08 — Desktop release candidate before the final icon
 
 Windows x64 and macOS Apple Silicon use version 1.0.0 and the shared Player Settings. Both shipping assemblies exclude the playtest recorder, F8 panel, F9 Boss defeat and developer mission jumps. The save slot still owns character and mission progress. An older slot can read its tutorial visit counts from the corresponding playtest file. Engine Diagnostics is off. Both packages include the controls and current font, music and sound notices.

@@ -242,6 +242,12 @@ The Rules sidebar still slides in as the countdown begins. Each number is heard:
 
 **Test Room (D16).** The combat HUD with Back above the sidebar, TEST ROOM on a tertiary slab inside the arena's top-left corner, the Dummy Robot name, HP and bar in Text dim, and a five-row single-column control legend in the arena's top-right corner (`Move`, `Jump / Drop`, `Dodge`, `Fire / Rapid`, `Reload`; Thomas, 2026-11-30) using compact labels for the player's active bindings.
 
+## Application icon
+
+**GG (Thomas, 2026-12-09).** The icon is the game's initials, which also read as “good game”. Two capital Gs in Display 900 stand on an Ink square in Text white. Each letter carries the logo's two copies, Signal to the left and Arms to the right, 24 units out on the 1024 drawing. The letters are tightened by 52 so the second lies over the first, and its Signal edge is what parts them. The lettering is centred between the sides; the space above it equals the space between it and the band. A hazard band 132 high closes the bottom edge. The logo's displaced slice is not used: it falls on the bar of the G and the letters read as 66.
+
+`Tools/make_icon.py` draws the files into `Assets/_Game/Shared/Icon`. 1024, 512, 256 and 128 are one drawing scaled down. 64, 48 and 32 are each drawn for their own pixel grid, with colour edges of 2, 1.5 and 1 pixels and a band that ends on a row. At 16 the stripes cannot be drawn and the band is a Signal bar 2 pixels high. Player Settings name all eight files for Standalone and the 1024 file as the default icon. A head carrying the creation page's face (glitched, or split between Text and Signal) and the revolver were drawn and not chosen.
+
 ## Changes to earlier decisions
 
 Thomas accepted these with the mockups on 2026-11-12.

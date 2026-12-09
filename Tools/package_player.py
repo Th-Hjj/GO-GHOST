@@ -18,8 +18,9 @@ def package_player(staging, output):
     staging, output = staging.resolve(), output.resolve()
     if not staging.is_dir() or output.is_relative_to(staging) or output.suffix.lower() != ".zip":
         raise ValueError("Choose a staging directory and an output ZIP outside it.")
-    if not (staging / "PLAYTEST-README.txt").is_file() or not (staging / "Licenses").is_dir():
-        raise ValueError("Stage PLAYTEST-README.txt and Licenses alongside the player.")
+    has_readme = any((staging / name).is_file() for name in ("README.txt", "PLAYTEST-README.txt"))
+    if not has_readme or not (staging / "Licenses").is_dir():
+        raise ValueError("Stage the player README and Licenses alongside the player.")
 
     with ExitStack() as cleanup:
         archive = output.with_name(f".{output.name}.{uuid4().hex}.tmp")

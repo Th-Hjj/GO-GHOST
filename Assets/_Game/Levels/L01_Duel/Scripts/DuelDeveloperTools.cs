@@ -48,6 +48,7 @@ namespace GoGhost.Duel
             for (int i = 1; i < phaseTwoTuning.Length; i++) phaseTwoTuning[i] = FinalBossBoxer.DefaultTuning((FinalBossBoxer.Punch)i);
         }
         public BossMoveTuning GetBossMoveTuning(bool phaseTwo, int move) => (phaseTwo ? phaseTwoTuning : axeTuning)[move];
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void SetBossMoveTuning(bool phaseTwo, int move, BossMoveTuning value)
         {
             if (!DeveloperToolsOpen) return;
@@ -59,6 +60,7 @@ namespace GoGhost.Duel
             value.Damage = Mathf.Clamp(value.Damage, 1, 500);
             list[move] = value;
         }
+#endif
 
         void InitializeDeveloperTuning()
         {
@@ -92,6 +94,7 @@ namespace GoGhost.Duel
         }
 
         public float GetDeveloperValue(DeveloperSetting id)=>developerValues[(int)id];
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool SetDeveloperValue(DeveloperSetting id,float value)
         {
             int index=(int)id;
@@ -113,6 +116,7 @@ namespace GoGhost.Duel
             PlayMetrics.MarkTuning(developerValues);
             ApplyDeveloperTuning();
         }
+#endif
 
         void ApplyDeveloperTuning(bool fresh=false)
         {
@@ -133,6 +137,7 @@ namespace GoGhost.Duel
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool GetDeveloperHealth(int actor,out int current,out int maximum)
         {
             current=maximum=0;
@@ -246,5 +251,6 @@ namespace GoGhost.Duel
             developerResumeOnClose=!Paused&&(Phase==DuelPhase.Prepare||Phase==DuelPhase.Fight||Phase==DuelPhase.Training);
             if(developerResumeOnClose)SetPause(true);else ui.Show();
         }
+#endif
     }
 }

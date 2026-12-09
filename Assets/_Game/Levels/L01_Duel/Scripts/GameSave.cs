@@ -56,6 +56,30 @@ namespace GoGhost.Duel
             LastMessage = notice;
             return data;
         }
+        // Old playtest slots kept these two tutorial milestones in a separate file.
+        internal static (int rulesAdded, int guidedTestRoomVisits) ReadLegacyTutorialVisits(string runId)
+        {
+            if (string.IsNullOrEmpty(runId)) return default;
+            string folder = Path.Combine(Application.persistentDataPath, "Analytics");
+#if UNITY_EDITOR
+            if (TestStorageActive) folder = TestAnalyticsFolder;
+#endif
+            try
+            {
+                string path = Path.Combine(folder, runId + ".json");
+                if (!File.Exists(path)) return default;
+                var old = JObject.Parse(File.ReadAllText(path));
+                if ((string)old["runId"] != runId || (int?)old["schemaVersion"] != 5 || (bool?)old["gameCleared"] == true)
+                    return default;
+                return ((int?)old["rulesAdded"] ?? 0, (int?)old["guidedTestRoomVisits"] ?? 0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Could not recover the old tutorial checkpoint: " + e.Message);
+                return default;
+            }
+        }
+
         public static bool Delete()
         {
             try
@@ -374,7 +398,9 @@ namespace GoGhost.Duel
                     slot.difficulty = value;
                     if (GameSave.Write(slot, drawing))
                     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                         PlayMetrics.ChangeSavedDifficulty(slot.runId, value.ToString(), slot.wave);
+#endif
                         SaveNotice = null;
                         return true;
                     }
@@ -384,7 +410,9 @@ namespace GoGhost.Duel
             }
             if (!CanChangeDifficulty) return false;
             Difficulty = value;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayMetrics.ChangeDifficulty(value.ToString(), Wave, Phase);
+#endif
             if (Phase != DuelPhase.CharacterCreation) SaveGame();
             return true;
         }
@@ -401,7 +429,9 @@ namespace GoGhost.Duel
         void SaveGame()
         {
             if (!savingRun || Appearance == null) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PlayMetrics.Run != null) savedRunId = PlayMetrics.Run.runId;
+#endif
             int reached = Phase == DuelPhase.Between ? Wave + 1 : Wave;
             var data = new SaveData
             {
@@ -434,9 +464,13 @@ namespace GoGhost.Duel
             saveFailed = false;
             if (data == null) { ui.Show(); return; }
             ClearEncounter("continue");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayMetrics.ResumeRun(data.runId, data.difficulty.ToString(), data.wave);
+#endif
             savedRunId = data.runId;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             metricsWaveJumpPending = false;
+#endif
             Wave = Mathf.Clamp(data.wave, 1, FinalBossWave);
             Difficulty = data.difficulty;
             System.Array.Clear(profileOpened, 0, profileOpened.Length);
@@ -463,18 +497,19 @@ namespace GoGhost.Duel
             if (!tutorialDone && string.IsNullOrEmpty(tutorialLine))
             {
                 // Older slots have no line marker. Only use visit counts from this exact run.
-                var history = PlayMetrics.Run;
-                bool sameRun = history != null && history.runId == data.runId;
-                if (loadout.TotalRules > 1 || (loadout.TotalRules > 0 && sameRun && history.rulesAdded > 0))
+                var history = GameSave.ReadLegacyTutorialVisits(data.runId);
+                if (loadout.TotalRules > 1 || (loadout.TotalRules > 0 && history.rulesAdded > 0))
                     tutorialLine = profileOpened[1] ? HandlerVoice.StartMissionLine : HandlerVoice.ProfileLine;
-                else if (sameRun && history.guidedTestRoomVisits > 0)
+                else if (history.guidedTestRoomVisits > 0)
                     tutorialLine = HandlerVoice.AddRuleLine;
                 else if (loadout.TotalRules > 0)
                     tutorialLine = HandlerVoice.TestRoomLine;
             }
             FirstConfiguration = !tutorialDone;
             if (tutorialDone) handler.RestoreSpeakerName(); else handler.ResetSpeakerName();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayMetrics.SetName(Appearance.DisplayName, true);
+#endif
             SetPhase(DuelPhase.Configure);
             if (tutorialDone) return;
             handler.PlayGreeting(Appearance.Name, DraftLoadout.TotalRules == 0 ? ui.InstallTutorialJumpRule : (System.Action)null, tutorialLine);

@@ -68,12 +68,14 @@ namespace GoGhost.Duel
             finalBossPhaseTwoHealth = Player != null ? Player.CurrentHealth : -1;
             FinalBossPhaseTwoReached = true;
             FinalBossCutscene = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PlayMetrics.Current != null)
             {
                 PlayMetrics.Current.phaseOneExitPlayerHealth = finalBossPhaseTwoHealth;
                 CaptureMetricsHealth();
                 PlayMetrics.Save();
             }
+#endif
             music?.StopMusic();
             ui.FadeSpentBossHealth();
             finalBossTransition = StartCoroutine(FinalBossTransition());
@@ -135,7 +137,9 @@ namespace GoGhost.Duel
             while (boss.Axe.Transitioning) yield return null;
             finalBossTransition = null;
             FinalBossCutscene = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             MetricsStage();
+#endif
             ui.ClearSidebarSeal();
         }
 

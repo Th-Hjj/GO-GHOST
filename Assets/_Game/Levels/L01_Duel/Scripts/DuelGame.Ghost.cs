@@ -47,7 +47,9 @@ namespace GoGhost.Duel
         {
             if (Phase != DuelPhase.Menu || !GameProgress.Cleared || DeveloperToolsOpen) return;
             ClearEncounter("ghost");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayMetrics.EndRun("ghost");
+#endif
             savingRun = false;
             ResetCharacterAppearance();
             DraftLoadout = new ConditionalLoadout();

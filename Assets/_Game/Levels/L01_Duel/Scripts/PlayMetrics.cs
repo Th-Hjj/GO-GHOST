@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -471,3 +472,4 @@ public static class PlayMetrics
         if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path);
     }
 }
+#endif

@@ -192,7 +192,9 @@ namespace GoGhost.Duel
 
         void BuildPageContent()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             developerFields.Clear();
+#endif
             dialogueExits.Clear();
             ClearTutorialView();
             trainingBack=null;
@@ -201,11 +203,13 @@ namespace GoGhost.Duel
             preparationCount=null; waveTitle=null; lastPreparationCount=-1;
             ResetBattleStatus();
             policeHealth=System.Array.Empty<TMP_Text>(); policeFill=System.Array.Empty<UnityEngine.UI.Graphic>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(game.DeveloperToolsOpen)
             {
                 if(ruleSidebar!=null)ruleSidebar.gameObject.SetActive(false);
                 BuildDeveloperTools();return;
             }
+#endif
             if(overlay!=OverlayPage.None){BuildOverrideOverlay();return;}
             if(game.Phase==DuelPhase.Menu||game.Phase==DuelPhase.Configure||game.Phase==DuelPhase.CharacterCreation||game.Phase==DuelPhase.TargetProfile)
                 Image(page,Vector2.zero,new Vector2(4000,4000),NeuralPalette.Background);

@@ -1,5 +1,17 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Desktop release candidate before the final icon
+
+Windows x64 and macOS Apple Silicon use version 1.0.0 and the shared Player Settings. Both shipping assemblies exclude the playtest recorder, F8 panel, F9 Boss defeat and developer mission jumps. The save slot still owns character and mission progress. An older slot can read its tutorial visit counts from the corresponding playtest file. Engine Diagnostics is off. Both packages include the controls and current font, music and sound notices.
+
+| Check | Result |
+| --- | --- |
+| Unity 6000.6.0f1 Play Mode | The isolated Game Flow check reached all three missions, both invasions, phase-two Retry, Finished, the full credits and the returning title using controlled combat outcomes. The old tutorial counts were also recovered without changing the source record. |
+| Windows x64 | Non-development build succeeded with 0 errors and 557 warnings. The 228-file ZIP passed CRC and executable and assembly checks. The extracted player opened a responsive game window using Direct3D 12 and exited with code 0. Shutdown logged the existing ComputeBuffer disposal warning. |
+| macOS Apple Silicon | Non-development build succeeded with 0 errors and 413 warnings. The 227-file ZIP passed CRC and assembly checks. The main executable is arm64-only. All seven native files include arm64 and carry executable permissions. Mac hardware launch remains untested. |
+
+These packages are for verification while Thomas selects the application icon. The Mac bundle currently references an absent PlayerIcon.icns. The course submission folder and full-playthrough video are pending. Local evidence is in `Logs/Final-1.0.0/` and `Logs/BossEncounter/Flow-20261209-074919-c7664d/`.
+
 ## 2026-12-08 — A memory of the title theme under the credits
 
 The new audition replaces the preparation loop with a variation of Efe Inan’s title recording. It picks up 18 seconds into the theme, slows the performance to 78% at the original pitch and softens the attacks. The Finished page’s Continue plays the variation and Happy’s six remarks. The pet question is fifth and “I hate UI.” closes the roll. Opening Credits from the title plays the rooftop ambience. Both rolls finish on the original title theme. The six voice clips use their existing dry takes with diffuse stereo reflections that rise during the pauses.

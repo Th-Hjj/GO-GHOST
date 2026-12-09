@@ -15,11 +15,13 @@ namespace GoGhost.Duel
             ui.WipeThen(1, () =>
             {
                 if (!TrainingPending || Paused || DeveloperToolsOpen) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (PlayMetrics.RunActive)
                 {
                     if (guided) PlayMetrics.Run.guidedTestRoomVisits++;
                     else PlayMetrics.Run.freeTestRoomVisits++;
                 }
+#endif
                 CreateEncounter(true);
                 if (guided) SaveTutorialCheckpoint(HandlerVoice.AddRuleLine);
             });
@@ -77,7 +79,13 @@ namespace GoGhost.Duel
             if (Paused || DeveloperToolsOpen || Player == null) return;
             if (Player.IsDead)
             {
-                if (playerRespawnAt == 0) { playerRespawnAt = Time.time + 1.2f; if (!GhostArena) PlayMetrics.RecordTrainingDeath(); }
+                if (playerRespawnAt == 0)
+                {
+                    playerRespawnAt = Time.time + 1.2f;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if (!GhostArena) PlayMetrics.RecordTrainingDeath();
+#endif
+                }
                 // Losing to GHOST returns to the title.
                 if (Time.time >= playerRespawnAt) { if (GhostArena) LeaveGhostArena(); else CreateEncounter(true); }
                 return;

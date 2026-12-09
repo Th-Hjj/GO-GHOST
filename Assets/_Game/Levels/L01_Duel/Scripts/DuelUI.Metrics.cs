@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using System.IO;
 using TMPro;
@@ -126,3 +127,4 @@ namespace GoGhost.Duel
         }
     }
 }
+#endif

@@ -9,6 +9,7 @@ namespace GoGhost.Duel
 {
     public sealed partial class DuelUI
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         sealed class DeveloperFieldView
         {
             public TMP_InputField Input;
@@ -37,7 +38,6 @@ namespace GoGhost.Duel
         TMP_Text developerStatus;
         public bool DeveloperShortcutConsumed=>developerShortcutFrame==Time.frameCount;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Consume the developer shortcut before player input in development sessions.
         void Update()
         {
@@ -45,7 +45,6 @@ namespace GoGhost.Duel
             if(Keyboard.current.f8Key.wasPressedThisFrame||(game.DeveloperToolsOpen&&Keyboard.current.escapeKey.wasPressedThisFrame))
             {developerShortcutFrame=Time.frameCount;game.ToggleDeveloperTools();}
         }
-#endif
 
         void BuildDeveloperTools()
         {
@@ -215,5 +214,8 @@ namespace GoGhost.Duel
                 view.Input.SetTextWithoutNotify(active?FormatDeveloper(view.Read()):"Unavailable");
             }
         }
+#else
+        public bool DeveloperShortcutConsumed => false;
+#endif
     }
 }

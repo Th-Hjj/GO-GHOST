@@ -142,6 +142,7 @@ namespace GoGhost.Duel
             try { BindEncounterRules(); }
             finally { DraftLoadout = installed; }
             InvadedRuleCount++;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PlayMetrics.Current?.invadedRules != null)
             {
                 var expression = ConditionalCatalog.Expression(rule);
@@ -149,6 +150,7 @@ namespace GoGhost.Duel
                 CaptureMetricsHealth();
                 PlayMetrics.Save();
             }
+#endif
             ui.FlashInvadedRule(order);
             ui.Show();
             Trace($"final boss invasion: {ConditionalCatalog.Expression(rule).Conditions} -> {ConditionalCatalog.Expression(rule).Action}");

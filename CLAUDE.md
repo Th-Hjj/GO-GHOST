@@ -9,6 +9,7 @@ Read this file first in every session, then the docs listed at the bottom for th
 ## Current design authority — 2026-11-05
 
 Dated decisions are ordered newest first. Later entries supersede conflicting older ones; past delivery permissions/limits belong to that delivery. The Confirmed constraints section summarizes the current source. Preserve the historical decisions as provenance.
+- **Revolver headshot tuning — Thomas, 2026-12-08.** Every target with a headshot zone uses a 0.25-unit radius centred on its posed head. A damaging headshot plays the approved two-part cue: the existing impact followed 30 ms later by a short metallic strike.
 - **Revolver headshots — Thomas, 2026-12-08.** Player rounds that strike a Boss's posed head deal 1.5× damage, rounded half up. Default primary hits deal 23 to the head and 15 to the body. Rapid rounds deal 12 and 8. A damaging headshot plays a brighter treatment of the existing hit cue and briefly tints the head pale gold. Reduce Flashing suppresses the tint. Auto Aim continues to target the body centre.
 - **Release Candidate scope — Thomas, 2026-12-08.** Thomas selected headshot critical damage, Efe Inan's final soundtrack and the hidden GHOST encounter for the release candidate. Manual left-click fires one shot per press. This shipped in the November 30 build and was verified in Play Mode. Thomas dropped the rule action previews. Keep UI polish limited to visible details that look broken.
 - **Launch splash screen & updated Credits — Thomas, 2026-11-30:**

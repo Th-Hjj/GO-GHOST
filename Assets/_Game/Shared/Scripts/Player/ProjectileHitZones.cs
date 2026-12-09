@@ -8,6 +8,7 @@ public sealed class ProjectileHitZones : MonoBehaviour
     public CircleCollider2D Head { get; private set; }
     public BoxCollider2D Torso { get; private set; }
 
+    const float HeadshotRadius = .25f;
     const float Hold = .035f, Fade = .075f;
     static readonly Color Gold = new Color32(255, 224, 137, 255);
     SpriteRenderer headSprite, goldOverlay;
@@ -19,6 +20,7 @@ public sealed class ProjectileHitZones : MonoBehaviour
         SolidBody = solid;
         headSprite = posedHead;
         Head = gameObject.AddComponent<CircleCollider2D>();
+        Head.radius = HeadshotRadius;
         Torso = gameObject.AddComponent<BoxCollider2D>();
         Head.isTrigger = Torso.isTrigger = true;
         SyncToPose();
@@ -60,12 +62,12 @@ public sealed class ProjectileHitZones : MonoBehaviour
         var bounds = headSprite.sprite.bounds;
         Vector2 center = transform.InverseTransformPoint(headSprite.transform.TransformPoint(bounds.center));
         Vector2 edge = transform.InverseTransformPoint(headSprite.transform.TransformPoint(bounds.center + Vector3.right * bounds.extents.x));
-        float radius = Vector2.Distance(center, edge) * StickmanSprites.DiscFill;
         if (Head.offset != center) Head.offset = center;
-        if (!Mathf.Approximately(Head.radius, radius)) Head.radius = radius;
 
+        // The torso ends at the visible neck, independent of headshot forgiveness.
+        float visibleRadius = Vector2.Distance(center, edge) * StickmanSprites.DiscFill;
         float bottom = SolidBody.offset.y - SolidBody.size.y * .5f;
-        float height = Mathf.Clamp(center.y - radius - bottom, .01f, SolidBody.size.y);
+        float height = Mathf.Clamp(center.y - visibleRadius - bottom, .01f, SolidBody.size.y);
         var offset = new Vector2(SolidBody.offset.x, bottom + height * .5f);
         var size = new Vector2(SolidBody.size.x, height);
         if (Torso.offset != offset) Torso.offset = offset;

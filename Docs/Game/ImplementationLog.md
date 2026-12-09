@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Headshot radius and impact audio
+
+All targets with a headshot zone now use a 0.25-unit radius around the animated head. The previous radius followed the visible disc (0.207 on Swordsman). Torso height still follows the visible neck. The shared headshot cue uses the approved preview's original hit and a metallic strike 30 ms later.
+
+Unity recompiled the runtime assembly. The compiled collider setup assigns 0.25, and the pose update preserves it. With the 0.125-radius bullet, the preview's trajectory 0.3535 units above the head centre falls inside the new contact distance (0.375). The generated WAV matches the approved audition byte for byte. No new Play Mode run or player build.
+
 ## 2026-12-08 — Revolver headshot criticals
 
 Player rounds hit a round zone fitted to the visible head or a torso zone below it. Both share the Boss's health. The original solid collider still handles movement, melee and enemy rounds. Headshots deal 1.5× base damage rounded half up, use a brighter edit of `EnemyHit.wav`, and tint the head pale gold for 0.11 s. The overlay follows head opacity and respects Reduce Flashing. Auto Aim retains its centre target.

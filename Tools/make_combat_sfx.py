@@ -4,7 +4,7 @@
 
 EnemyHit    a player's bullet removed enemy health: a hard crack over a short mid-range knock, with no low end,
             so it never reads as the player's own hurt cue.
-Headshot    the same recorded crack with a brighter, shorter knock and a brief metallic resonance.
+Headshot    the same impact with a shorter tail and a separate metal strike 30 ms later.
 RuleTrigger a rule's action takes over: a rising intake, a drop, then a falling tone
             that smears into two echoes. Original synthesis, standard library only.
 
@@ -44,14 +44,14 @@ def finish(samples, peak, fade=.012):
     return [x * peak / top for x in samples]
 
 
-def save(name, samples):
+def save(name, samples, quantize=int):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name + '.wav')
     with wave.open(path, 'wb') as out:
         out.setnchannels(1)
         out.setsampwidth(2)
         out.setframerate(RATE)
-        out.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x)) * 32767)) for x in samples))
+        out.writeframes(b''.join(struct.pack('<h', quantize(max(-1, min(1, x)) * 32767)) for x in samples))
     print(name, round(len(samples) / RATE, 3), 's')
 
 
@@ -80,30 +80,27 @@ def headshot():
         frames = source.getnframes()
         dry = [v / 32768 for v in struct.unpack(f'<{frames}h', source.readframes(frames))]
 
-    # Excite two short resonances with the actual impact transient. Both decay inside one rapid-fire interval.
-    def resonance(frequency, decay):
-        damping = math.exp(-1 / (RATE * decay))
-        angle = TAU * frequency / RATE
-        coefficient = 2 * damping * math.cos(angle)
-        previous = older = 0.0
-        ring = []
-        for i, sample in enumerate(dry):
-            impulse = sample * math.exp(-i / (RATE * .003))
-            value = impulse * math.sin(angle) + coefficient * previous - damping ** 2 * older
-            ring.append(value)
-            older, previous = previous, value
-        peak = max(map(abs, ring)) or 1
-        return [x / peak for x in ring]
+    # The metal strike ends before the next rapid round at 100 ms.
+    delay = round(.030 * RATE)
+    ring = [0.0] * frames
+    # Frequency, amplitude, decay in seconds, and initial pitch sweep in cycles.
+    modes = [(1235, 1.0, .016, .075), (2593, .36, .009, .04),
+             (3785, .21, .006, .04), (823, .19, .023, .04)]
+    for i in range(delay, min(frames, delay + round(.068 * RATE))):
+        t = (i - delay) / RATE
+        attack = 1 - math.exp(-t / .0007)
+        fade = min(1, (.068 - t) / .006)
+        sweep = 1 - math.exp(-t / .003)
+        ring[i] = attack * fade * sum(
+            level * math.exp(-t / decay) * math.sin(TAU * (hz * t + bend * sweep))
+            for hz, level, decay, bend in modes)
 
-    ring = resonance(2170, .021)
-    overtone = resonance(3310, .014)
-    mixed = []
-    for i, sample in enumerate(dry):
-        index = i * 1.35
-        j = int(index)
-        pitched = dry[j] + (dry[j + 1] - dry[j]) * (index - j) if j + 1 < frames else 0
-        mixed.append(.50 * sample + .55 * pitched + .34 * ring[i] + .16 * overtone[i])
-    save('Headshot', finish([math.tanh(1.55 * x) for x in mixed], .92, fade=.01))
+    ring_peak = max(map(abs, ring))
+    impact = [x * math.exp(-max(0, i / RATE - .009) / .011) for i, x in enumerate(dry)]
+    mixed = [.77 * x + .71 * y / ring_peak for x, y in zip(impact, ring)]
+    gain = min(math.sqrt(sum(x*x for x in dry) / sum(x*x for x in mixed)),
+               .92 / max(map(abs, mixed)))
+    save('Headshot', [gain * x for x in mixed], quantize=round)
 
 
 def rule_trigger():

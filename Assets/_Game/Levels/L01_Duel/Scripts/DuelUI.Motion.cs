@@ -40,7 +40,7 @@ namespace GoGhost.Duel
         // is brought to a measured target, so changing one number here changes one cue.
         internal enum UiCue { Hover, Press, Select, Commit, Remove, Count }
         static readonly string[] UiCueClips = { "UiHover", "UiClick", "UiSelect", "UiCommit", "UiRemove", "UiCount" };
-        static readonly float[] UiCueLevels = { .28f, .55f, .37f, .44f, .38f, .48f };
+        static readonly float[] UiCueLevels = { .28f, .52f, .37f, .44f, .38f, .48f };
         // On Confirm the solenoid lands 45 ms into its cue, as the two cards meet.
         internal const float UiCommitLead = .045f;
         readonly AudioClip[] uiCues = new AudioClip[UiCueClips.Length];

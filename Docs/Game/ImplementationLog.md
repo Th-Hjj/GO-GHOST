@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — GHOST title projection
+
+After clearing the Final Boss, the last T on the title has a hidden switch once the logo lands. The existing blue cursor marks the hotspot. A left click reveals the existing figure with its scan rows and displaced chest strip. Leaving the hotspot keeps the figure visible and clicking again hides it. The title music continues throughout.
+
+The title changes compiled in Unity. An in-progress game flow check ended on a CS1022 diagnostic in the separately edited Settings script before reaching the title interaction. No further playtest was run at Thomas’s request.
+
 ## 2026-12-08 — Relay interface sounds
 
 - **Asked:** a more unified sound style, the interface first. Thomas auditioned three synthesized sets (Relay, Carrier, Core) for eight moments against the current cues, chose Relay for everything except defeat, and asked for the levels to be set as well.

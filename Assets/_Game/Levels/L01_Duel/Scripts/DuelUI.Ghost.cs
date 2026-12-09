@@ -4,10 +4,11 @@ using UnityEngine.UI;
 
 namespace GoGhost.Duel
 {
-    // GHOST, the title's hidden Boss (Thomas, 2026-11-14). Stage 1: once the game has been finished he stands
-    // on the T of the logo as a hologram, and the pointer takes the same look while it is over him.
+    // After the ending, the last T hides a projection. Its cursor is the hint even when the figure is off.
     public sealed partial class DuelUI
     {
+        bool titleGhostVisible;
+
         void BuildTitleGhost(RectTransform frame, RectTransform logo)
         {
             if (!GameProgress.Cleared) return;
@@ -17,10 +18,17 @@ namespace GoGhost.Duel
             // The player's own body, pose and revolver, turned to face the menu.
             var figure = OvPlayerFigure(holder, new Vector2(0, .75f * k), k);
             figure.localScale = new Vector3(-1, 1, 1);
-            holder.gameObject.AddComponent<GhostHologram>().Setup(figure, game.Appearance.CombatSprite, k, logo);
-            var hit = Rect("Pointer area", holder, new Vector2(-.12f * k, .88f * k), new Vector2(1.15f * k, 1.9f * k)).gameObject.AddComponent<Image>();
+            var projection = holder.gameObject.AddComponent<GhostHologram>();
+            projection.Visible = titleGhostVisible;
+            projection.Setup(figure, game.Appearance.CombatSprite, k, logo);
+            // Covers the T's top stroke and the space occupied by the standing figure.
+            var hit = Rect("Pointer area", holder, new Vector2(0, 34), new Vector2(138, 132)).gameObject.AddComponent<Image>();
             hit.color = Color.clear; hit.raycastTarget = true;
-            hit.gameObject.AddComponent<GhostPointer>().Clicked = game.EnterGhostArena;
+            hit.gameObject.AddComponent<GhostPointer>().Clicked = () =>
+            {
+                titleGhostVisible = !titleGhostVisible;
+                projection.Visible = titleGhostVisible;
+            };
         }
     }
 
@@ -34,16 +42,15 @@ namespace GoGhost.Duel
 
         Material body, slice;
         RectTransform figure, displaced, logo;
-        CanvasGroup logoGroup;
-        float k, from, built;
-        bool logoLanded;
-        // He appears this long after the logo has finished arriving. The opening can be skipped or held,
-        // so he waits on the logo itself and keeps no clock of his own.
-        const float AfterLogo = .35f;
+        CanvasGroup logoGroup, interaction;
+        float k, fade;
+        internal bool Visible { get; set; }
 
         public void Setup(RectTransform shape, Sprite head, float unit, RectTransform word)
         {
-            figure = shape; k = unit; logo = word; built = Time.unscaledTime; from = float.PositiveInfinity;
+            figure = shape; k = unit; logo = word;
+            interaction = gameObject.AddComponent<CanvasGroup>();
+            interaction.blocksRaycasts = logo == null || (logo.GetComponent<SlamIn>() == null && logo.GetComponent<Arrive>() == null);
             var shader = Resources.Load<Shader>("GhostHologram");
             body = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             slice = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
@@ -69,7 +76,8 @@ namespace GoGhost.Duel
             displaced.name = "Displaced rows";
             displaced.anchoredPosition = figure.anchoredPosition + new Vector2(-SliceShift, 0);
             foreach (var graphic in displaced.GetComponentsInChildren<Graphic>(true)) graphic.material = slice;
-            Apply();
+            displaced.gameObject.SetActive(false);
+            figure.gameObject.SetActive(false);
         }
 
         void LateUpdate() => Apply();
@@ -77,18 +85,21 @@ namespace GoGhost.Duel
         void Apply()
         {
             if (body == null) return;
-            float now = Time.unscaledTime, scale = Mathf.Max(1e-5f, transform.lossyScale.y);
-            if (!logoLanded)
+            if (!interaction.blocksRaycasts)
             {
-                // Both of the logo's entrances fade it in through a CanvasGroup and end at its own size.
-                if (logoGroup == null && logo != null) logo.TryGetComponent(out logoGroup);
-                bool there = logoGroup != null ? logoGroup.alpha >= .999f && Mathf.Abs(logo.localScale.x - 1) < .001f : now - built > 1.5f;
-                if (there) { logoLanded = true; from = now + AfterLogo; }
+                // Skipping the opening or the credits also advances the actual logo animation.
+                if (logoGroup == null) logo.TryGetComponent(out logoGroup);
+                if (logoGroup == null || logoGroup.alpha < .999f || Mathf.Abs(logo.localScale.x - 1) >= .001f) return;
+                interaction.blocksRaycasts = true;
             }
-            float fade = Mathf.Clamp01((now - from) / .3f);
+            if (!Visible && fade == 0) return;
+            float seconds = GameSettings.ReduceFlashing ? .22f : (Visible ? .15f : .12f);
+            fade = Mathf.MoveTowards(fade, Visible ? 1f : 0f, Time.unscaledDeltaTime / seconds);
+            if (figure.gameObject.activeSelf != (fade > 0)) figure.gameObject.SetActive(fade > 0);
+            float now = Time.unscaledTime, scale = Mathf.Max(1e-5f, transform.lossyScale.y);
             // A short run of rows across the chest jumps sideways for a moment.
             float beat = now % SlicePeriod / SlicePeriod;
-            bool jump = !GameSettings.ReduceFlashing && fade >= 1 && beat > .91f && beat < .95f;
+            bool jump = !GameSettings.ReduceFlashing && fade > 0 && (fade < 1 || (beat > .91f && beat < .95f));
             var window = jump ? new Vector4(.80f * k, .98f * k, 0, 0) : new Vector4(1e6f, 1e6f, 0, 0);
             if (displaced.gameObject.activeSelf != jump) displaced.gameObject.SetActive(jump);
             float band = Mathf.Lerp(-.2f, 1.95f, now % BandSeconds / BandSeconds) * k;
@@ -127,7 +138,6 @@ namespace GoGhost.Duel
         public void OnPointerClick(PointerEventData data)
         {
             if (data.button != PointerEventData.InputButton.Left) return;
-            Release();
             Clicked?.Invoke();
         }
         void OnDisable() => Release();

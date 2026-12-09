@@ -425,6 +425,10 @@ The optional **GO GHOST > Playtest > Check Game Flow** command plays New Game to
 
 ## GHOST (title, after the game is finished)
 
+GHOST is a title easter egg, unlocked by the existing clear flag. Hovering over the last T’s top stroke or the space above it changes the pointer to the blue hologram arrow. Click once to show the faceless figure and its revolver, move away to leave it standing, and click the same spot again to hide it. Its scan rows, travelling light band and displaced chest strip use the existing materials. The switch is silent. A fresh title visit starts with the projection hidden.
+
+### Historical encounter prototype (superseded 2026-12-08)
+
 Confirmed by Thomas on 2026-11-14. Stages 1 and 2 are built: the unlock, the title figure and pointer, and the arena with its camera (44 x 11.5, trial). His body is built with the player's numbers (150 HP, six rounds at 20, Dodge 3 units with .20 s immunity; the player's own shot became 15 on 2026-11-15 and whether his follows is undecided) and plain behaviour; his AI is not.
 
 - **Unlock:** `GameProgress.Cleared`, set by beating the Final Boss. Without it the title is unchanged.

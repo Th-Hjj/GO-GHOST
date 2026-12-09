@@ -185,7 +185,7 @@ namespace GoGhost.Duel
                 TextAlignmentOptions.CaplineLeft, 3.4f, 5.6f);
             if (hold > 0) { var slam = logo.gameObject.AddComponent<SlamIn>(); slam.From = 1.35f; slam.Seconds = .1f; slam.Delay = hold; }
             else OvArrive(logo, new Vector2(-120, 0), 0);
-            // After the game is finished GHOST stands on the T. He appears once the logo is in place.
+            // The last T can reveal GHOST after the game has been cleared.
             BuildTitleGhost(frame, logo);
             if (credits) BuildCreditsRoll(frame);
             OvArrive(OvBand(frame, 514), new Vector2(-200, 0), 1 + late);

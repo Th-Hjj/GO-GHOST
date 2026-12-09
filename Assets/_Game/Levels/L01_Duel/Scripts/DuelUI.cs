@@ -162,6 +162,7 @@ namespace GoGhost.Duel
 
         void BuildPage()
         {
+            if (game.Phase != DuelPhase.Menu || creditsRoll) titleGhostVisible = false;
             CaptureConfigurationView();
             float oldScale=canvas.GetComponent<Canvas>().scaleFactor;
             ConfigurePageScale();

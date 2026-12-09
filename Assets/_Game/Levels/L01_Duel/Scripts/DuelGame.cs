@@ -19,6 +19,7 @@ namespace GoGhost.Duel
         [SerializeField] TMP_FontAsset controlFont, headingFont, numericFont;
         [SerializeField] SfxSet sounds;
         [SerializeField] WaveMusicPlayer music;
+        internal void SetTitleMusic(bool on) => music?.SetTitleMusic(on);
         [SerializeField] bool diagnostics;
         [SerializeField] GameObject combatPrefab;
         [SerializeField] GameObject gunnerPrefab;

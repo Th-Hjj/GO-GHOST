@@ -9,6 +9,7 @@ Read this file first in every session, then the docs listed at the bottom for th
 ## Current design authority — 2026-11-05
 
 Dated decisions are ordered newest first. Later entries supersede conflicting older ones; past delivery permissions/limits belong to that delivery. The Confirmed constraints section summarizes the current source. Preserve the historical decisions as provenance.
+- **Final soundtrack routing — Thomas, 2026-12-08.** Efe Inan’s title theme enters on the GO GHOST logo landing. Gunner uses Boss Theme 2 variation 3. Swordsman keeps Boss Theme 1. The Final Boss plays the transition cue with the planted axe charge and the final phase-two recording from its countdown.
 - **Revolver headshot tint removed — Thomas, 2026-12-08.** Gold belongs to the five impact rays. Every Boss uses its ordinary head appearance and hurt response on a critical hit.
 - **Revolver headshot feedback — Thomas, 2026-12-08.** The head tint and five straight impact rays share the combat palette's head gold (#F8C85C). The rays reach 0.34 units from contact, hold for 0.05 s and fade over 0.15 s. A repeat headshot refreshes that target's fan.
 - **Revolver headshot tuning — Thomas, 2026-12-08.** Every target with a headshot zone uses a 0.25-unit radius centred on its posed head. A damaging headshot plays the approved two-part cue: the existing impact followed 30 ms later by a short metallic strike.

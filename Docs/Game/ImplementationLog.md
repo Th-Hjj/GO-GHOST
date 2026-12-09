@@ -1,5 +1,13 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Final soundtrack mix
+
+The title theme enters on the logo. At normal Music volume, the wind settles to 0.048 and the hum to 0.022 on the Effects channel. Gunner plays Boss Theme 2 variation 3 and Swordsman keeps Boss Theme 1. Mission 3 starts its one-shot on the planted charge. The accent at 8.2–8.9 s meets the second EMP, and the tail ends at 14.3 s. Both phase-two countdown paths start the 111-second final recording.
+
+FFmpeg EBU R128 on the stereo sources through the constant trims and the 0.18 music master measured −28.5 LUFS for all four numbered battle themes, −32.3 for title and −32.7 for the transition. This comparison excludes countdown envelopes. The first three seconds of the title theme alone measured −40.5 LUFS, against −45.5 for the settled wind and hum. An offline mix of the transition with its charge, three pulses and seal cue peaked at −10.0 dBTP.
+
+Unity compiled. A Play Mode run with isolated save storage verified silence on the music channel before the 4.2 s logo beat, title playback and ambience levels afterward, the first two mission themes, and the complete phase change after a forced first-pool defeat. The transition played once, paused and resumed, and cleared before the phase-two loop entered on the countdown. Direct phase-two entry also played the final recording. No standalone build or listening test on speakers.
+
 ## 2026-12-08 — Remove the headshot tint
 
 Removed the head tint renderer and its flash timer. Damaging headshots still play the critical hit sound and five 0.34-unit gold rays. The head collider continues to follow the pose.

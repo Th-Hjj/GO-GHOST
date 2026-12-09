@@ -2005,12 +2005,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GoGhost.Duel.WaveMusicPlayer
   output: {fileID: 2030619741}
   waveTracks:
-  - {fileID: 8300000, guid: 10aff52404332ed4f9538b15ef400c6b, type: 3}
+  - {fileID: 8300000, guid: 00d74bd9981a1464e943036f1d70d6aa, type: 3}
   - {fileID: 8300000, guid: 5795cb7b383c120478e4d6557cc13690, type: 3}
   - {fileID: 8300000, guid: 1c8ed0b0684ee7843b796cf30903006e, type: 3}
   - {fileID: 8300000, guid: 9e4cdbc4dbcf79e418eda48423f11c01, type: 3}
   waveGains:
-  - 0.699842
+  - 1.603245
   - 1.513561
   - 1
   - 1.2735031

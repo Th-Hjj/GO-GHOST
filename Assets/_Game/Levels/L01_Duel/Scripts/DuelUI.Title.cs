@@ -71,8 +71,7 @@ namespace GoGhost.Duel
 
         void UpdateTitleBackdrop()
         {
-            UpdateTitleAudio();
-            if (titleBackdrop == null) return;
+            if (titleBackdrop == null) { UpdateTitleAudio(); return; }
             var extent = ((RectTransform)titleBackdrop.parent).rect.size;
             // Bottom alignment keeps the roof; wide screens crop empty sky first.
             titleBackdrop.localScale = Vector3.one * Mathf.Max(extent.x / 1600f, extent.y / 900f);
@@ -94,6 +93,7 @@ namespace GoGhost.Duel
             titleCoreHalo.rectTransform.localScale = new Vector3(.80f, 1, 1) * Mathf.Lerp(.92f, 1.22f, breath);
             titleCoreLight.color = NeuralPalette.Alpha(TitleCoreColour, Mathf.Lerp(0, .13f, breath));
             ApplyTitleOpening();
+            UpdateTitleAudio();
         }
 
         // ---- sound: wind on the roof and the city's hum while the title is up, and the opening's cues ----
@@ -104,6 +104,9 @@ namespace GoGhost.Duel
         void UpdateTitleAudio()
         {
             bool on = game.Phase == DuelPhase.Menu;
+            bool logoUp = on && titleOpened && overlay != OverlayPage.Notice && !creditsRoll
+                && (!TitleOpening || TitleOpenAt >= TitleOpenBeat);
+            game.SetTitleMusic(logoUp);
             if (titleWind == null)
             {
                 if (!on) return;
@@ -128,6 +131,13 @@ namespace GoGhost.Duel
                     wind = Mathf.Clamp01(t / 1.6f); hum = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.6f, 3.8f, t));
                 }
                 titleWindLevel = Mathf.Min(titleWindLevel, wind); titleHumLevel = Mathf.Min(titleHumLevel, hum);
+            }
+            if (logoUp)
+            {
+                // Leave room for the soft opening of the title theme. Muting Music restores the ambience.
+                float duck = Mathf.Clamp01(GameSettings.MusicScale * 3f);
+                wind *= Mathf.Lerp(1f, .16f, duck);
+                hum *= Mathf.Lerp(1f, .10f, duck);
             }
             // A launch's long first frame must not carry the loops straight to full.
             float step = Mathf.Min(Time.unscaledDeltaTime, .05f) / .7f;

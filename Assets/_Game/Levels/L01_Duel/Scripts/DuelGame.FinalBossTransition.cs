@@ -96,6 +96,7 @@ namespace GoGhost.Duel
 
             Show(CutsceneSpeaker.None, null);
             boss.View.BeginPlantedCharge();
+            music?.PlayFinalBossTransition();
             encounterSounds?.Play(Sfx.EmpGather);
             yield return new WaitForSeconds(BossSilhouetteView.PlantedChargeSeconds);
             // Thomas, 2026-11-14: the fronts leave from the axe's socket, where the currents gathered.

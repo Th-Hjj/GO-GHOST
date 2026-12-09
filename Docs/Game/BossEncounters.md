@@ -93,7 +93,7 @@ After the first pool is spent, the Boss lands and recoils. In the current timing
 | 16.35 / 16.85 | The Boss raises his head, then pulls the axe free. |
 | 17.75 | Phase-two music and the three-second countdown begin together. |
 
-The separate transition recording is pending. The current sequence gives it about 17.75 seconds from the last click to the countdown.
+Efe’s transition cue plays once on the charge. Its musical accent at 8.2–8.9 s falls on the second EMP. The tail fades out at 14.3 s as the third front clears. The rise plays in the resulting space before the phase-two recording enters on the countdown.
 
 ### Phase 2 — flowing rainbow
 
@@ -409,9 +409,9 @@ Finite left/right walk/jump samples reject obvious sealed routes using the new a
 
 **Player reload (Thomas, updated 2026-10-27):** use the approved 1.80-second edit of PercyFrench's CC0 `revolver reload.mp3`, retaining all six loading events and the complete final cylinder-spin tail at original pitch/speed. After two quieter-volume requests, the final WAV is -2.5 dB relative to audition v1 (-5.5 dB total source gain); the later mix pass additionally sets `Sfx.Equip` gain to .25. The 1.80-second reload deadline and Boss `Sfx.Reload` are unchanged. [Reload provenance and edit recipe](../../Assets/_Game/Shared/Audio/Licenses/player-reload-manifest.json) identify the HQ preview source, audition and integrated WAV hashes.
 
-**BGM loudness matching.** Music targets the Mission 1 recording's integrated loudness of −13.6 LUFS before the 0.18 music master. Playback trims are 0 dB for Mission 1, +3.6 dB for Mission 2, +2.1 dB for Mission 3 phase one and −3.1 dB for the Bonus. The source recordings retain their original dynamics.
+**Combat music mix.** Gunner, Swordsman and the two Final Boss phases share a −13.6 LUFS reference before the 0.18 music master. Their respective trims are +4.1, +3.6, +2.1 and −0.2 dB. The phase-two countdown starts 3 dB softer and reaches its full mix at nine seconds.
 
-**Current BGM (Thomas, updated 2026-11-08):** Wave 2 / Swordsman uses collaborator **Efe Inan's `mx_bosstheme1_wip1.wav`**, supplied and requested for integration by Thomas. It replaces Boss Fight 2, whose asset has been removed. Mission 1 plays [Achilles by Zane Little Music](https://opengameart.org/content/achilles), and Bonus Challenge plays [Open Warfare by Ruskerdax](https://opengameart.org/content/open-warfare). Those placeholders retain their recorded CC0 provenance; no CC0 license is asserted for the collaborator recording. A dedicated `WaveMusicPlayer` starts the wave track on entry to the three-second preparation and carries it into combat. It uses one stereo Streaming voice outside the SFX pool, independent 0.18 volume and 0.35 s fades. Pause/F8 freeze playback/fades; results fade out, the wave track stops in configuration and the menu, retry restarts the same recording, and disable/destroy clears the voice. [Music provenance](../../Assets/_Game/Levels/L01_Duel/Audio/Music/Licenses/music-manifest.json) records original files and hashes. Native full-song looping does not establish a seamless musical edit or listening/mix acceptance.
+**Battle themes (Thomas, 2026-12-08).** Gunner uses Efe Inan’s Boss Theme 2 variation 3 and Swordsman uses Boss Theme 1. The Final Boss uses Boss Theme 3 parts one and two. Each theme loops from its own countdown, including direct phase-two retry. The Bonus plays Open Warfare. [Music provenance and playback trims](../../Assets/_Game/Levels/L01_Duel/Audio/Music/Licenses/music-manifest.json)
 
 Boss prefabs reuse the formal player's round-head and square-segment sprites/material. Warm-orange/coral-red stickmen have neutral simple weapons with owner accents, with no hair, coat or anatomical contours. `BossSilhouetteView` retains its serialized API but animates the simple limbs for locomotion, two-handed aim, recoil, crouch, jump/landing, each skill and defeat. Public threat geometry drives tells. Only small beam/blade/muzzle/spark areas use HDR; Bloom starts at threshold 1.1, intensity 0.14, scatter 0.38. The formal camera enables HDR and post-processing.
 

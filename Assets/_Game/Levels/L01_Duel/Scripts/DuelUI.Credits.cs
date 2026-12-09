@@ -100,9 +100,8 @@ namespace GoGhost.Duel
                     if (row.columns > 1)
                     {
                         int column = i % row.columns;
-                        var nameLabel = OvText(row.names[i], content, new Vector2(-550 + CreditsColumn * (column + .5f), y - CreditsSmallHeight / 2),
+                        OvText(row.names[i], content, new Vector2(-550 + CreditsColumn * (column + .5f), y - CreditsSmallHeight / 2),
                             new Vector2(CreditsColumn, CreditsSmallHeight), 44, OverridePalette.Text, TextAlignmentOptions.CaplineLeft, true, -.5f);
-                        nameLabel.fontStyle &= ~FontStyles.UpperCase;
                         if (column == row.columns - 1 || i == row.names.Length - 1) y -= CreditsSmallHeight;
                         continue;
                     }

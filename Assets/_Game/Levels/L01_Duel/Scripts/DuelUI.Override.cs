@@ -317,7 +317,7 @@ namespace GoGhost.Duel
             stripes.color = OverridePalette.Signal; stripes.Other = OverridePalette.Ink; stripes.raycastTarget = false;
             // Continue leads into the credits, which roll on the way back to the title (Thomas, 2026-11-15).
             // The control keeps its old name for Check Game Flow.
-            OvButton("Continue", frame, At(990, 690, 440, 96), new Vector2(440, 96), () => { PlayCredits(); game.MainMenu(); }, OverrideButtonKind.Primary, 62, true, Enter(50)).name = "Main Menu";
+            OvButton("Continue", frame, At(990, 690, 440, 96), new Vector2(440, 96), () => { PlayCredits(afterVictory: true); game.MainMenu(); }, OverrideButtonKind.Primary, 62, true, Enter(50)).name = "Main Menu";
         }
     }
 }

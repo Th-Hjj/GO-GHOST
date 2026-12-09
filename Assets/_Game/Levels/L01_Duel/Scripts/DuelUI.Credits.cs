@@ -35,7 +35,7 @@ namespace GoGhost.Duel
         static float CreditsRowHeight((string over, string role, string[] names, int columns, bool tightAfter) row) =>
             (row.over != null ? CreditsRoleHeight : 0) + CreditsRoleHeight + (row.columns > 1
                 ? Mathf.Ceil(row.names.Length / (float)row.columns) * CreditsSmallHeight : row.names.Length * CreditsNameHeight);
-        bool creditsRoll;
+        bool creditsRoll, creditsAfterVictory;
         double creditsAt = -1;
         int nextCreditsLine;
         static readonly (float at, string key)[] CreditsLines =
@@ -44,14 +44,20 @@ namespace GoGhost.Duel
             (5.10f, "Handler/CreditsSmash"),
             (8.70f, "Handler/CreditsThirdPerson"),
             (15.05f, "Handler/CreditsSleep"),
-            (20.75f, "Handler/CreditsHateUI"),
-            (24.10f, "Handler/CreditsPet"),
+            (20.75f, "Handler/CreditsPet"),
+            (24.10f, "Handler/CreditsHateUI"),
         };
         GameObject creditsBlocker, creditsWindow;
 
         // The next time the title is built it opens with the roll.
-        internal void PlayCredits() { creditsRoll = true; creditsAt = -1; nextCreditsLine = 0; }
-        void PlayCreditsFromTitle() { PlayCredits(); Show(); }
+        void PlayCredits(bool afterVictory)
+        {
+            creditsRoll = true;
+            creditsAfterVictory = afterVictory;
+            creditsAt = -1;
+            nextCreditsLine = 0;
+        }
+        void PlayCreditsFromTitle() { PlayCredits(afterVictory: false); Show(); }
 
         static float CreditsHeight
         {
@@ -153,8 +159,8 @@ namespace GoGhost.Duel
                 if (creditsWindow != null) Destroy(creditsWindow);
                 return;
             }
-            if (age < 0) return;
-            game.SetCreditsMusic(1.35f * Mathf.Clamp01((CreditsSeconds - (float)age) / 1.6f));
+            if (age < 0 || !creditsAfterVictory) return;
+            game.SetCreditsMusic((CreditsSeconds - (float)age) / 1.6f);
             if (nextCreditsLine < CreditsLines.Length && age >= CreditsLines[nextCreditsLine].at)
             {
                 // If rendering was suspended, resume at the current beat.

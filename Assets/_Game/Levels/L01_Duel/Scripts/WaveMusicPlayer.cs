@@ -16,7 +16,8 @@ namespace GoGhost.Duel
         [SerializeField, Min(0)] float fadeSeconds = .35f;
         float fade, targetFade, loadingSeconds;
         bool pending;
-        AudioClip finalBossPhaseTwoTrack, transitionTrack, preparationTrack, titleTrack;
+        AudioClip finalBossPhaseTwoTrack, transitionTrack, preparationTrack, titleTrack, creditsTrack;
+        float creditsLevel;
         // Efe Inan's mx_transition: one loop under every preparation page. Trial tuning.
         const float PreparationGain = 1f, TestRoomLevel = .7f, PreparationFadeIn = 1f;
         float preparationLevel = 1f, preparationTarget = 1f;
@@ -40,6 +41,7 @@ namespace GoGhost.Duel
             if (finalBossPhaseTwoTrack != null) destination.Add(finalBossPhaseTwoTrack);
             if (transitionTrack != null) destination.Add(transitionTrack);
             if (titleTrack != null) destination.Add(titleTrack);
+            if (creditsTrack != null) destination.Add(creditsTrack);
             if (preparationTrack != null) destination.Add(preparationTrack);
             if (waveTracks == null) return;
             foreach (var track in waveTracks) if (track != null) destination.Add(track);
@@ -62,6 +64,7 @@ namespace GoGhost.Duel
                 if (output != null && output.clip != null)
                 {
                     if (output.clip == titleTrack) return TitleGain;
+                    if (output.clip == creditsTrack) return creditsLevel;
                     if (output.clip == transitionTrack) return TransitionGain;
                 }
                 int index = TrackIndex(CurrentWave);
@@ -74,6 +77,7 @@ namespace GoGhost.Duel
             finalBossPhaseTwoTrack = Resources.Load<AudioClip>("mx_bosstheme3_p2");
             transitionTrack = Resources.Load<AudioClip>("mx_bosstheme3_transition");
             titleTrack = Resources.Load<AudioClip>("mx_title");
+            creditsTrack = Resources.Load<AudioClip>("mx_credits_memory");
             preparationTrack = Resources.Load<AudioClip>("mx_transition");
             if (output == null) output = GetComponent<AudioSource>();
             output.playOnAwake = false;
@@ -137,15 +141,20 @@ namespace GoGhost.Duel
         }
 
         /// <summary>Starts the preparation loop, or keeps it running across preparation pages.</summary>
-        public void PlayPreparation(bool testRoom) => PlayPreparationAtLevel(testRoom ? TestRoomLevel : 1f);
-
-        internal void PlayPreparationAtLevel(float level)
+        public void PlayPreparation(bool testRoom)
         {
-            preparationTarget = level;
+            preparationTarget = testRoom ? TestRoomLevel : 1f;
             if (PreparationPlaying) { targetFade = 1; return; }
             // The menu over a preparation page pauses the listener; this loop plays on under it.
             preparationLevel = preparationTarget;
             StartTrack(preparationTrack, ignorePause: true);
+        }
+
+        internal void SetCreditsMusic(float level)
+        {
+            if (output == null || creditsTrack == null) return;
+            creditsLevel = Mathf.Clamp01(level);
+            if (output.clip != creditsTrack) StartTrack(creditsTrack, loop: false, ignorePause: true);
         }
 
         public void SetVolume(float value)

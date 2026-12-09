@@ -1,0 +1,23 @@
+{
+  "mode": "Dry",
+  "source": "VoiceAuthoring/media/389cb2f5d040b0abb4f303764530187a99caa66cdde3e6d4fe8be8e55f25a06c.wav",
+  "reference": "",
+  "text": "Sorry, there's no weapon system because I need some sleep.",
+  "pronunciations": "",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "gain": 0.0,
+  "melody": 0.0,
+  "stress": 0.0,
+  "timing": 0.0,
+  "edits": [],
+  "independent": false,
+  "overrideTone": true,
+  "electronic": 0.15,
+  "nearDb": -1.0,
+  "spaceDb": 1.8,
+  "bossSub": 0.42,
+  "bossDrive": 1.9,
+  "happySub": 0.42,
+  "happyDrive": 1.9
+}

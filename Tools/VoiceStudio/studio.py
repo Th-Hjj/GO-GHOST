@@ -282,11 +282,11 @@ def cross_tone(y, tone, boss):
     return audio.happy_body(y, tone["happySub"], tone["happyDrive"])
 
 
-def master_voice(dry, tone, boss):
+def master_voice(dry, tone, boss, memory=False):
     if boss:
         y = audio.boss_master(dry, tone["bossSub"], tone["bossDrive"])
     else:
-        y = audio.render_happy_voice.master(dry, tone["electronic"], tone["nearDb"], tone["spaceDb"]) / 32768
+        y = audio.render_happy_voice.master(dry, tone["electronic"], tone["nearDb"], tone["spaceDb"], memory=memory) / 32768
     return cross_tone(y, tone, boss)
 
 
@@ -342,7 +342,7 @@ def render(line, recipe, profile, folder):
     if mode != "Master":
         tone = recipe if recipe.get("overrideTone") else profile
         dry = y.mean(axis=1)
-        y = master_voice(dry, tone, boss)
+        y = master_voice(dry, tone, boss, memory=key.startswith("Handler/Credits"))
         if boss:
             for mark in mapped:
                 mark["start"] /= 0.86

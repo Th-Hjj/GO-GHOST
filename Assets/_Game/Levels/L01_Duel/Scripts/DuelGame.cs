@@ -20,7 +20,7 @@ namespace GoGhost.Duel
         [SerializeField] SfxSet sounds;
         [SerializeField] WaveMusicPlayer music;
         internal void SetTitleMusic(bool on) => music?.SetTitleMusic(on);
-        internal void SetCreditsMusic(float level) => music?.PlayPreparationAtLevel(level);
+        internal void SetCreditsMusic(float level) => music?.SetCreditsMusic(level);
         [SerializeField] bool diagnostics;
         [SerializeField] GameObject combatPrefab;
         [SerializeField] GameObject gunnerPrefab;

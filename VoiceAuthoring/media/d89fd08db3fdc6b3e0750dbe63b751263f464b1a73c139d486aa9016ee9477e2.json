@@ -1,0 +1,23 @@
+{
+  "mode": "Dry",
+  "source": "VoiceAuthoring/media/385f6e951ca68c00b9ce4c6c012ebd843086b2b9270111a2c03fc13eee487b27.wav",
+  "reference": "",
+  "text": "Why nobody noticed that you can draw your face?",
+  "pronunciations": "noticed n ˈ O ɾ ə s t",
+  "speed": 1.0,
+  "pitch": 0.0,
+  "gain": 0.0,
+  "melody": 0.0,
+  "stress": 0.0,
+  "timing": 0.0,
+  "edits": [],
+  "independent": false,
+  "overrideTone": true,
+  "electronic": 0.15,
+  "nearDb": -1.0,
+  "spaceDb": 1.8,
+  "bossSub": 0.42,
+  "bossDrive": 1.9,
+  "happySub": 0.42,
+  "happyDrive": 1.9
+}

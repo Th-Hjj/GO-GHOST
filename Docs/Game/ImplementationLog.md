@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — A memory of the title theme under the credits
+
+The new audition replaces the preparation loop with a variation of Efe Inan’s title recording. It picks up 18 seconds into the theme, slows the performance to 78% at the original pitch and softens the attacks. The Finished page’s Continue plays the variation and Happy’s six remarks. The pet question is fifth and “I hate UI.” closes the roll. Opening Credits from the title plays the rooftop ambience. Both rolls finish on the original title theme. The six voice clips use their existing dry takes with diffuse stereo reflections that rise during the pauses.
+
+Unity compiled. In Play Mode a controlled Finished page led through its actual Continue button to the full 27.74-second roll. The music source played the variation, the pet question began at 20.76 s and “I hate UI.” began at 24.11 s. Reopening Credits from the title immediately afterward played the full roll with rooftop ambience, zero voice clips and no credits music. Both returned to the original title theme. Voice Studio reproduced the six installed clips and the separate “Congratulations.” byte for byte. The 27.74-second post-victory audition includes the music and rooftop ambience at default volume. No standalone build.
+
 ## 2026-12-08 — Happy reads the playtest notes over the credits
 
 The Finished page now says “Congratulations.” Both entries to Credits play Thomas’s six English remarks in his original order, without a dialogue box. The trial mix uses Efe Inan’s preparation track under the speech. It fades over the final 1.6 seconds before the title theme comes in. Happy keeps her usual pitch, with slightly wider room reflections. The third remark leaves 0.64 seconds before “Fine.” Each line has its own dry performance and Voice Studio entry.

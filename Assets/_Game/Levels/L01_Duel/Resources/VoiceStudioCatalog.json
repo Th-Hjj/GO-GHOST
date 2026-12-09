@@ -698,15 +698,15 @@
       "locked": false
     },
     {
-      "key": "Handler/CreditsHateUI",
-      "label": "Credits 5 · UI",
-      "text": "I hate UI.",
+      "key": "Handler/CreditsPet",
+      "label": "Credits 5 · pet system",
+      "text": "Would it be nice to have a pet system?",
       "locked": false
     },
     {
-      "key": "Handler/CreditsPet",
-      "label": "Credits 6 · pet system",
-      "text": "Would it be nice to have a pet system?",
+      "key": "Handler/CreditsHateUI",
+      "label": "Credits 6 · UI",
+      "text": "I hate UI.",
       "locked": false
     }
   ]

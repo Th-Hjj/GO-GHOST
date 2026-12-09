@@ -49,23 +49,28 @@ def electronic_layer(dry):
     return output[region] / np.maximum(weights[region], 1e-6)
 
 
-def diffuse(signal, seed, near):
-    length = 1536 if near else 16384
+def diffuse(signal, seed, near, memory=False):
+    length = round(1.31 * RATE) if memory else (1536 if near else 16384)
     time = np.arange(length) / RATE
     noise = np.random.default_rng(seed).normal(size=length)
     freq = np.fft.rfftfreq(length, 1 / RATE)
-    shape = (1 - np.exp(-(freq/700)**2)) * np.exp(-(freq/4900)**4)
+    high_pass, low_pass = (370, 3600) if memory else (700, 4900)
+    shape = (1 - np.exp(-(freq/high_pass)**2)) * np.exp(-(freq/low_pass)**4)
     impulse = np.fft.irfft(np.fft.rfft(noise) * shape)
-    onset = np.maximum(time - (.0015 if near else .009), 0)
-    impulse *= (1 - np.exp(-onset/(.002 if near else .022))) * np.exp(-onset/(.009 if near else .108))
+    delay, attack, decay = (.0015, .002, .009) if near else (.009, .022, .108)
+    if memory:
+        delay, attack, decay = .065, .072, .245
+    onset = np.maximum(time - delay, 0)
+    impulse *= (1 - np.exp(-onset/attack)) * np.exp(-onset/decay)
     impulse *= np.clip((time[-1] - time) / .012, 0, 1)
     size = 1 << (len(signal) + length - 2).bit_length()
     return np.fft.irfft(np.fft.rfft(signal, size) * np.fft.rfft(impulse, size), size)[:len(signal)]
 
 
-def master(dry, electronic=.15, near_db=0, space_db=0):
+def master(dry, electronic=.15, near_db=0, space_db=0, memory=False):
+    tail = round(1.31 * RATE) if memory else TAIL
     if not np.any(dry):
-        return np.zeros((len(dry) + TAIL, 2), dtype='<i2')
+        return np.zeros((len(dry) + tail, 2), dtype='<i2')
     vocoded = match_level(electronic_layer(dry), dry)
     full_b = match_level(.40*dry + .65*vocoded, dry)
     # The audition used a PCM16 B stem and the RMS of its v0.4 listening master.
@@ -73,12 +78,22 @@ def master(dry, electronic=.15, near_db=0, space_db=0):
     previous = .65*full_b + .35*dry
     target = rms(np.rint(previous * (rms(full_b)/rms(previous)) * 32768) / 32768)
     direct = electronic*full_b + (1-electronic)*dry
-    direct = np.pad(direct * (target/rms(direct)), (0, TAIL))
+    direct = np.pad(direct * (target/rms(direct)), (0, tail))
     direct_level = rms(direct)
 
+    # Ease the long return back under words, then let it bloom in the gaps.
+    room_gain = 1.
+    if memory:
+        step = RATE // 50
+        blocks = np.pad(direct, (0, -len(direct) % step)).reshape(-1, step)
+        envelope = np.sqrt(np.mean(blocks**2, axis=1))
+        centres = (np.arange(len(blocks)) + .5) * step
+        room_gain = 1. - .38 * np.interp(np.arange(len(direct)), centres, np.clip(envelope/direct_level, 0, 1))
+
     def reflection(seed, near, db):
-        signal = diffuse(direct, seed, near)
-        return signal * direct_level / max(rms(signal), 1e-15) * 10**(db/20)
+        signal = diffuse(direct, seed, near, memory=memory and not near)
+        signal = signal * direct_level / max(rms(signal), 1e-15) * 10**(db/20)
+        return signal * room_gain if memory and not near else signal
 
     mid = direct + reflection(501, False, -12.5+space_db)
     side = reflection(502, False, -13+space_db)

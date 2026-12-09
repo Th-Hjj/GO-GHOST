@@ -1,77 +1,62 @@
 [
   {
-    "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/FinalCongratulations.wav",
-    "old": "VoiceAuthoring/media/3c2d873ca810021893a1745906ef1704d29ed69f3c5c4a496a064b76b0b1f9be.wav",
-    "after": "43018c0db0d1159527dce21b626c25944f05b7cad15f739675cda7f346bd3a38"
-  },
-  {
-    "path": "VoiceAuthoring/recipes/Handler-FinalCongratulations.json",
-    "old": "VoiceAuthoring/media/1f429450758de44cc9ceefb203690406b3eb631f25e47133936c5b3786335a27.json",
-    "after": "2f4df6d8b5ba523dd7d5f385a6ed198f27e2659b5f2b74bf2ff07fe2d779a750"
-  },
-  {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsDrawFace.wav",
-    "old": "",
-    "after": "a2ca1874f1f1adb0fccd7b7624dbb4e81f769d1bcf531c7697d1f85e69b4c8eb"
+    "old": "VoiceAuthoring/media/a2ca1874f1f1adb0fccd7b7624dbb4e81f769d1bcf531c7697d1f85e69b4c8eb.wav",
+    "after": "514a9dcbf586c4acc8c530a789c3870e5ebabee3c76427526ed6cc4e3598b919"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsDrawFace.json",
-    "old": "",
-    "after": "d89fd08db3fdc6b3e0750dbe63b751263f464b1a73c139d486aa9016ee9477e2"
+    "old": "VoiceAuthoring/media/d89fd08db3fdc6b3e0750dbe63b751263f464b1a73c139d486aa9016ee9477e2.json",
+    "after": "d1ba9427924381d919362349bad4f2110e012b02bc285bb87f3dd2c6a3a50651"
   },
   {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsSmash.wav",
-    "old": "",
-    "after": "15a9bbcc569a3fbe1fa3263aae8d4b3edee360a7e983df037d767f858a8d2b29"
+    "old": "VoiceAuthoring/media/15a9bbcc569a3fbe1fa3263aae8d4b3edee360a7e983df037d767f858a8d2b29.wav",
+    "after": "6037cf45bc3c5f757e9e737a4db7496dada516d35721d1335c1fc7e9cae354f3"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsSmash.json",
-    "old": "",
-    "after": "bf1c63d381d169ae81f6f57ffeeed49f52ce0a7abb7a05595338f261c53e5fde"
+    "old": "VoiceAuthoring/media/bf1c63d381d169ae81f6f57ffeeed49f52ce0a7abb7a05595338f261c53e5fde.json",
+    "after": "a5a9b7f6702c209d53dcc22fee2feeb42e3d9ebc11b901ed58a2f94b19fa8ee6"
   },
   {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsThirdPerson.wav",
-    "old": "",
-    "after": "a20b42e462494a8dcb4ae60bfa54ab7169103ef30be5c50481e03ddd7fff5efd"
+    "old": "VoiceAuthoring/media/a20b42e462494a8dcb4ae60bfa54ab7169103ef30be5c50481e03ddd7fff5efd.wav",
+    "after": "b08f1b2ff415e0ea1b82d0601c0e947e46931ae233d7914438b6d87bbe1abe4c"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsThirdPerson.json",
-    "old": "",
-    "after": "59e2a0e65d7ab93ba0fa06177257176d2b4cd3bafb6701bfc7f827ec403cace9"
+    "old": "VoiceAuthoring/media/59e2a0e65d7ab93ba0fa06177257176d2b4cd3bafb6701bfc7f827ec403cace9.json",
+    "after": "7fec35ab65c74cc974b603046fcb68eb2fd17538a86c55ccdce733bab6b50cfd"
   },
   {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsSleep.wav",
-    "old": "",
-    "after": "a2ea06d56ae9e4ca5c9dd054654439f976964a5002bc3e8ab14c13e44ebacccd"
+    "old": "VoiceAuthoring/media/a2ea06d56ae9e4ca5c9dd054654439f976964a5002bc3e8ab14c13e44ebacccd.wav",
+    "after": "6eabc877fdc8494ed6566b0222d1e8b238bdd08b9e9648dcb2938401ec0a6f34"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsSleep.json",
-    "old": "",
-    "after": "7d16d906f4c5a282bc4b71449f23bfe449807648fc8d9d6d7a2abebd5465cad0"
+    "old": "VoiceAuthoring/media/7d16d906f4c5a282bc4b71449f23bfe449807648fc8d9d6d7a2abebd5465cad0.json",
+    "after": "0a6d623fb0ddb2a50836186bc703e04fb21cb7898b003d427bfdeb161e89f97a"
   },
   {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsHateUI.wav",
-    "old": "",
-    "after": "3b92c346dc0575626c592fa1d7f4bd0ce51283b9fcbf76eb3d99eabb47b1373b"
+    "old": "VoiceAuthoring/media/3b92c346dc0575626c592fa1d7f4bd0ce51283b9fcbf76eb3d99eabb47b1373b.wav",
+    "after": "41c04b751221b8300d0f7662866cc636162e6d49f22fba0c991861903d8b73d8"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsHateUI.json",
-    "old": "",
-    "after": "5156b08e32c11f5701ea5a894950f59ac052f22ee9ae43a0de742c889edf33e6"
+    "old": "VoiceAuthoring/media/5156b08e32c11f5701ea5a894950f59ac052f22ee9ae43a0de742c889edf33e6.json",
+    "after": "060156e32596890f64f7365363b094cf662746482104b32b75aa95c7692f59c8"
   },
   {
     "path": "Assets/_Game/Levels/L01_Duel/Resources/Handler/CreditsPet.wav",
-    "old": "",
-    "after": "af51211eb98aec926c62c0403d3248f8cf7e921456b316793b68665b076b9f5d"
+    "old": "VoiceAuthoring/media/af51211eb98aec926c62c0403d3248f8cf7e921456b316793b68665b076b9f5d.wav",
+    "after": "7e40511f168bd5c6ee55d6a62bc99cf0f3ac19ed16e6e295e1e14dce765ea1c7"
   },
   {
     "path": "VoiceAuthoring/recipes/Handler-CreditsPet.json",
-    "old": "",
-    "after": "3b6be45823ae108af79c275fc8df863d394097299a72bce16c91039ced567650"
-  },
-  {
-    "path": "Assets/_Game/Levels/L01_Duel/Resources/VoiceStudioCatalog.json",
-    "old": "VoiceAuthoring/media/f6e6116cefa3bbefd69cc3cc41e676667201bb600ea004a3f0970f2e9f2150fe.json",
-    "after": "0f472d802d9fc6afb8eb3de60a8d0a9b8061b458ea1ffd9b8e626e01fa44ef74"
+    "old": "VoiceAuthoring/media/3b6be45823ae108af79c275fc8df863d394097299a72bce16c91039ced567650.json",
+    "after": "b879da8fbd7ef520e3d1a140fd2461d53fd94b75dd496a3f6d4929202d182f1d"
   }
 ]

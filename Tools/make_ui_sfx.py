@@ -7,7 +7,7 @@ how much of each depends on how much the moment matters. Nothing has a tail.
 
 UiHover    the pointer reaches a control: one dark tick with no pitch to tire of.
 UiClick    a control is pressed: two contacts 11 ms apart over a falling knock.
-UiSelect   an option is chosen: a short rising zip that ends on a contact, like the fill from the left.
+UiSelect   an option is chosen: two light contacts, the second a little higher.
 UiCommit   a rule is installed: a light contact, then the solenoid lands as the two cards meet (45 ms in).
 UiRemove   a rule is removed: a falling zip and a light release.
 UiCount    the countdown's 3, 2 and 1: a knock with a short ring on A.
@@ -104,10 +104,11 @@ def relay():
                 (0, .42, edge(.03, 2, low=900, high=2600)), (0, .90, knock(.075, 180, 270)),
                 # The second contact closes 11 ms later: a relay is two clicks, not one.
                 (.011, .20, edge(.02, 3, tau=.002, low=900, high=2600)), (.011, .28, knock(.03, 240, 160, .004, .008)))
-    t = clock(.05)
-    zip_up = resonate(noise(.05, 4, 600, 6000), 1400 * (3300 / 1400) ** (t / .05), .985) * (t / .05) ** 1.5
-    select = mix(.08, (0, .45, edge(.02, 5)), (0, .55, zip_up), (.05, .60, edge(.02, 6, tau=.002)),
-                 (.05, .35, knock(.03, 240, 180, .004, .009)))
+    # Two light contacts, the second a little higher. A rising resonant zip was here first and was unpleasant
+    # to hear on every choice (Thomas, 2026-12-08).
+    select = mix(.07,
+                 (0, .30, edge(.02, 5, tau=.002, low=900, high=2400)), (0, .80, knock(.05, 300, 220, .004, .010)),
+                 (.026, .20, edge(.02, 6, tau=.002, low=900, high=2400)), (.026, .50, knock(.04, 380, 160, .004, .009)))
     clunk = resonate(noise(.12, 7, 300, 3000) * np.exp(-clock(.12) / .004), 660, .996) * np.exp(-clock(.12) / .05)
     commit = mix(.27,
                  (0, .35, edge(.02, 8, tau=.002)),

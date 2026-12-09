@@ -100,10 +100,11 @@ def finish(x, fade=.010, drive=0.0):
 def relay():
     hover = mix(.022, (0, 1, edge(.022, 1, tau=.0025, low=1600, high=3400)))
     press = mix(.075,
-                # The contacts are kept under about 2.6 kHz and quiet: brighter, the press read as sharp (2026-12-08).
-                (0, .42, edge(.03, 2, low=900, high=2600)), (0, .90, knock(.075, 180, 270)),
+                # The contacts sit under about 3.8 kHz: halfway between the first version (5.2 kHz) and a darker
+                # one (2.6 kHz) that Thomas asked to bring part of the way back (2026-12-08).
+                (0, .55, edge(.03, 2, low=1400, high=3800)), (0, .90, knock(.075, 185, 300)),
                 # The second contact closes 11 ms later: a relay is two clicks, not one.
-                (.011, .20, edge(.02, 3, tau=.002, low=900, high=2600)), (.011, .28, knock(.03, 240, 160, .004, .008)))
+                (.011, .26, edge(.02, 3, tau=.002, low=1400, high=3800)), (.011, .28, knock(.03, 250, 180, .004, .008)))
     # Two light contacts, the second a little higher. A rising resonant zip was here first and was unpleasant
     # to hear on every choice (Thomas, 2026-12-08).
     select = mix(.07,
@@ -127,7 +128,7 @@ def relay():
                   (0, .70, edge(.04, 16, tau=.004)), (0, 1.0, knock(.25, 82.4, 260, .012, .06)),
                   (.09, .55, edge(.04, 17, tau=.004)), (.09, .90, knock(.25, 110, 240, .010, .05)),
                   (.10, .42, hum))
-    return {'UiHover': finish(hover, .004), 'UiClick': finish(press, drive=1.1), 'UiSelect': finish(select),
+    return {'UiHover': finish(hover, .004), 'UiClick': finish(press, drive=1.25), 'UiSelect': finish(select),
             'UiCommit': finish(commit, drive=1.4), 'UiRemove': finish(remove), 'UiCount': finish(count, drive=1.2),
             'UiCleared': finish(cleared, .05, drive=1.3)}
 

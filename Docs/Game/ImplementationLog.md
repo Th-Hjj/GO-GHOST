@@ -8,6 +8,7 @@
 - **Checked:** Unity 6000.6.0f1 compiled with no console errors. In Play Mode all seven clips loaded from Resources, a press through `PlayUiClick` started the interface source, and the scene's `SfxSet` returned `UiCleared` for Victory.
 - **Press darkened the same day:** Thomas found the press slightly sharp in play. Its two contacts are now band-limited to 900–2600 Hz and quieter, and the drive is lower: energy above 3 kHz fell from −27.5 to −35.7 dB of the cue. Its level is .52 for the same −17.5 dB. Unity reimported the clip and compiled; not heard here.
 - **Select rebuilt the same day:** the cue Thomas disliked was the select, not the press. Its rising resonant zip is gone; it is now two light contacts 26 ms apart, the second a little higher, with energy above 3 kHz at −35.9 dB of the cue (was −8.6). Level .39 for the same −21.5 dB. The darker press was kept. Not heard here.
+- **Press brought part of the way back:** Thomas asked for the darkened press to return some of the way, not to the original. Its contacts now sit under about 3.8 kHz (first version 5.2, darkened 2.6); energy above 3 kHz is −30.5 dB of the cue (−27.5 and −35.7). Level .55 for the same −17.5 dB. Not heard here.
 - **NOT TESTED:** select, Confirm, remove, the countdown and a mission clear were not triggered from their own controls in Play Mode. Nothing was heard here: the sounds and their levels have not been judged by ear, alone or against the music. No build.
 
 ## 2026-12-08 — Final soundtrack mix

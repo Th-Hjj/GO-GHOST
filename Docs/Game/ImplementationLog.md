@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Palette gold for revolver headshots
+
+The head tint and its five straight, shooter-facing impact rays now share the combat palette's head gold (#F8C85C). The rays reach 0.34 units from contact, are 0.055 wide, hold for 0.05 s and fade over 0.15 s. A repeat on the same target replaces its fan. The critical lines render above the head and bypass the ordinary line material's brightness boost.
+
+Unity 6000.6.0f1 compiled. A Play Mode fixture fired the revolver prefab at a target using the Final Boss rainbow shader. A body shot dealt 15 with five cold-white lines. Repeated headshots dealt 23 each with five gold lines at the approved reach and width. The head overlay used the same gold. Reduce Flashing suppressed the tint and retained the gold rays.
+
 ## 2026-12-08 — Headshot radius and impact audio
 
 All targets with a headshot zone now use a 0.25-unit radius around the animated head. The previous radius followed the visible disc (0.207 on Swordsman). Torso height still follows the visible neck. The shared headshot cue uses the approved preview's original hit and a metallic strike 30 ms later.

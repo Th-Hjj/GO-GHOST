@@ -15,7 +15,7 @@ public static class NeuralPalette
     public static readonly Color Emp = new Color32(155, 115, 227, 255);
     public static readonly Color EmpShadow = new Color32(102, 71, 165, 255);
     public static readonly Color EmpHighlight = new Color32(197, 167, 248, 255);
-    // Gold contour only. No current head/Ultimate gameplay system.
+    // Head identity in the body diagram and on a confirmed revolver headshot.
     public static readonly Color HeadReserved = new Color32(248, 200, 92, 255);
     public static readonly Color Gunner = new Color32(255, 154, 98, 255);
     public static readonly Color Swordsman = new Color32(255, 99, 117, 255);

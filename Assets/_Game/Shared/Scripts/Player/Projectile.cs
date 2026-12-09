@@ -268,7 +268,8 @@ public class Projectile : MonoBehaviour
                 if (hurt && headshot) zones.ShowHeadshot();
                 if (vfx != null)
                 {
-                    if (hurt) vfx.EnemyHit(contact, -fullVelocity.normalized);
+                    if (hurt && headshot) vfx.HeadshotHit(contact, -fullVelocity.normalized, zones);
+                    else if (hurt) vfx.EnemyHit(contact, -fullVelocity.normalized);
                     else vfx.BulletHit(contact, -fullVelocity.normalized);
                 }
                 // A real contact with a living enemy body; timeouts and cleanup stay silent.

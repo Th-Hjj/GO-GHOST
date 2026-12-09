@@ -7,10 +7,10 @@ public sealed class ProjectileHitZones : MonoBehaviour
     public BoxCollider2D SolidBody { get; private set; }
     public CircleCollider2D Head { get; private set; }
     public BoxCollider2D Torso { get; private set; }
+    internal SpriteRenderer HeadSprite => headSprite;
 
     const float HeadshotRadius = .25f;
     const float Hold = .035f, Fade = .075f;
-    static readonly Color Gold = new Color32(255, 224, 137, 255);
     SpriteRenderer headSprite, goldOverlay;
     float hitAt = float.NegativeInfinity;
     bool hitSinceLastPose;
@@ -80,7 +80,7 @@ public sealed class ProjectileHitZones : MonoBehaviour
         goldOverlay.enabled = strength > 0 && headSprite.enabled && !GameSettings.ReduceFlashing;
         if (goldOverlay.enabled)
         {
-            var tint = Gold;
+            var tint = NeuralPalette.HeadReserved;
             tint.a = strength * headSprite.color.a;
             goldOverlay.color = tint;
         }

@@ -17,7 +17,8 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
         public GameObject root;
         public LineRenderer[] lines;
         public SpriteRenderer[] sprites;
-        public float born, life, alpha;
+        public float born, life, alpha, hold;
+        public ProjectileHitZones headshotTarget;
         public bool echo;
         public Vector3 velocity;
         // Two held steps instead of a fade: full, then half (half length for lines, half alpha for sprites), then gone.
@@ -25,6 +26,7 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
     }
 
     private readonly List<Flash> flashes = new List<Flash>();
+    private MaterialPropertyBlock headshotLineProperties;
     private Transform owned;
     private ArenaBoundary2D arena;
     private bool running, ghosting;
@@ -127,9 +129,9 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
     private void Rays(Vector3 point, Vector2 direction, int count, float length, float life)
         => Rays(point, direction, count, length, life, .025f, NeuralPalette.Primary, .85f);
 
-    private void Rays(Vector3 point, Vector2 direction, int count, float length, float life, float width, Color color, float spread)
+    private Flash Rays(Vector3 point, Vector2 direction, int count, float length, float life, float width, Color color, float spread)
     {
-        if (!CanDraw || lineMaterial == null || direction.sqrMagnitude < .0001f) return;
+        if (!CanDraw || lineMaterial == null || direction.sqrMagnitude < .0001f) return null;
         var go = Child("ImpactLines");
         var lines = new LineRenderer[count];
         float facing = Mathf.Atan2(direction.y, direction.x);
@@ -139,7 +141,9 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
             var ray = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0);
             lines[i] = Line(go, new[] { point + ray * .035f, point + ray * length }, width, color);
         }
-        flashes.Add(new Flash { root = go, lines = lines, born = PresentationClock, life = life, alpha = color.a });
+        var flash = new Flash { root = go, lines = lines, born = PresentationClock, life = life, alpha = color.a };
+        flashes.Add(flash);
+        return flash;
     }
 
     // Each of the two steps a stepped effect is held for (Thomas, 2026-11-14).
@@ -162,6 +166,30 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
     // A contact that actually removed enemy health: the same lines, longer, wider and held longer.
     public void EnemyHit(Vector3 contact, Vector2 outward)
         => Rays(contact, outward, 5, .28f, .15f, .035f, NeuralPalette.Primary, 1.05f);
+
+    public void HeadshotHit(Vector3 contact, Vector2 outward, ProjectileHitZones target)
+    {
+        var flash = Rays(contact, outward, 5, .34f, .20f, .055f, NeuralPalette.HeadReserved, 1.05f);
+        if (flash == null) return;
+        // A rapid follow-up replaces this target's previous fan at the new contact point.
+        for (int i = flashes.Count - 2; i >= 0; i--)
+            if (flashes[i].headshotTarget == target) { RemoveFlash(i); break; }
+        flash.headshotTarget = target;
+        flash.hold = .05f;
+        if (headshotLineProperties == null)
+        {
+            // The shared white impact material boosts RGB. Keep authored gold at its palette value.
+            headshotLineProperties = new MaterialPropertyBlock();
+            headshotLineProperties.SetColor("_BaseColor", Color.white);
+        }
+        foreach (var line in flash.lines)
+        {
+            line.applyActiveColorSpace = true;
+            line.SetPropertyBlock(headshotLineProperties);
+            line.sortingLayerID = target.HeadSprite.sortingLayerID;
+            line.sortingOrder = target.HeadSprite.sortingOrder + 2;
+        }
+    }
 
     // Stationary silhouette copies left behind a moving body. The caller owns the cadence.
     public void Echo(IEnumerable<SpriteRenderer> parts, Color color, float life)
@@ -333,7 +361,8 @@ public sealed class AttemptPresentationVfx : MonoBehaviour
             float age = now - f.born;
             if (f.root == null || age >= f.life) { RemoveFlash(i); continue; }
             bool secondStep = f.stepped && age >= f.life * .5f;
-            float alpha = f.stepped ? f.alpha * (secondStep && f.sprites != null ? .5f : 1f) : f.alpha * (1f - age / f.life);
+            float fade = Mathf.Max(0f, age - f.hold) / (f.life - f.hold);
+            float alpha = f.stepped ? f.alpha * (secondStep && f.sprites != null ? .5f : 1f) : f.alpha * (1f - fade);
             if (secondStep && !f.halved)
             {
                 f.halved = true;

@@ -265,7 +265,6 @@ public class Projectile : MonoBehaviour
                 damageable.TakeDamage(hitDamage, owner);
                 // Feedback follows the result: lost health reads as a hit, a refused contact stays quiet.
                 bool hurt=hitEnemy!=null&&hitEnemy.CurrentHealth<healthBefore;
-                if (hurt && headshot) zones.ShowHeadshot();
                 if (vfx != null)
                 {
                     if (hurt && headshot) vfx.HeadshotHit(contact, -fullVelocity.normalized, zones);

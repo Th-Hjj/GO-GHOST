@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-08 — Remove the headshot tint
+
+Removed the head tint renderer and its flash timer. Damaging headshots still play the critical hit sound and five 0.34-unit gold rays. The head collider continues to follow the pose.
+
+Unity compiled. In Play Mode the revolver hit a target with the Final Boss rainbow material. Repeated critical hits dealt 23 damage each and refreshed the five gold rays. The head kept its colour and material, with zero overlay renderers. The same check passed with Reduce Flashing enabled.
+
 ## 2026-12-08 — Palette gold for revolver headshots
 
 The head tint and its five straight, shooter-facing impact rays now share the combat palette's head gold (#F8C85C). The rays reach 0.34 units from contact, are 0.055 wide, hold for 0.05 s and fade over 0.15 s. A repeat on the same target replaces its fan. The critical lines render above the head and bypass the ordinary line material's brightness boost.

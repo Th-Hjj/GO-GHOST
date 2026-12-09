@@ -77,11 +77,11 @@ The creation page, formal body diagram and player actors share one runtime drawi
 | Legs | #5CF7A2 | Movement / Jump |
 | Spine | #E4F06B | Dodge only |
 | EMP | #9B73E3 | Boss EMP wave, threshold marks, injected rule status and phase-two axe |
-| HeadReserved | #F8C85C | Head identity, confirmed revolver headshot tint and impact rays |
+| HeadReserved | #F8C85C | Head identity and confirmed revolver headshot impact rays |
 | Gunner | #FF9A62 | Gunner, HP and sourced attacks |
 | Swordsman / Danger | #FF6375 | Sword Boss, HP, sourced attacks and low player HP |
 
-Action -> Operation -> Body System determines rule color. Conditions, generic selection and keyboard focus remain neutral. Both arms share blue; both legs share green. No historical SlotColor or left/right identity split. The head contour stays still in the rule diagram. Its gold also marks damaging revolver headshots on every Boss: the head briefly takes the palette colour and five straight gold rays extend from contact toward the shooter. The rays reach .34 units, are .055 wide, hold for .05 s and fade over .15 s. A new headshot refreshes the fan on that enemy. Ordinary hits retain the cold-white fan. Reduce Flashing keeps the rays and suppresses the head tint.
+Action -> Operation -> Body System determines rule color. Conditions, generic selection and keyboard focus remain neutral. Both arms share blue; both legs share green. No historical SlotColor or left/right identity split. The head contour stays still in the rule diagram. On a damaging revolver headshot, five straight gold rays extend from contact toward the shooter. The Boss keeps its own head colour and ordinary hurt response. The rays reach .34 units, are .055 wide, hold for .05 s and fade over .15 s. A new headshot refreshes the fan on that enemy. Ordinary hits retain the cold-white fan. The rays also play under Reduce Flashing.
 
 **Action text readability — Thomas, 2026-10-22:** action names and their chosen parameters use their body-system color directly in the action picker, editable expression preview, equipped rules, combat HUD. Keep the identity color through hover, keyboard focus and unmatched HUD states. Unavailable options remain disabled gray; unselected action placeholders and generic controls remain neutral. Typography and complete-condition match glow are unchanged.
 

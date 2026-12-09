@@ -28,7 +28,7 @@ namespace GoGhost.Duel
                 "Jayson", "Josh", "Kaitlin",
                 "Luis", "Martin", "Ryan",
                 "Sahil", "Samuel", "Sarah",
-                "Steve", "Tomas", "Xu",
+                "Steve", "Tomas", "xuyang",
             }, 3, false),
             (null, "Special Thanks", new[] { "John Billingsley", "Wen-Yu Chang", "Our CTIN 489 Classmates" }, 1, false),
         };

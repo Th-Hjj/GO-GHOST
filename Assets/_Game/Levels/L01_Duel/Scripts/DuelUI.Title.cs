@@ -72,6 +72,13 @@ namespace GoGhost.Duel
         void UpdateTitleBackdrop()
         {
             if (titleBackdrop == null) { UpdateTitleAudio(); return; }
+            // Loading can stall again after the first steady frames. Keep the splash and all
+            // its queued entrances together before the rooftop or audio reads the clock.
+            if (TitleOpening && titleOpenSteady >= 3 && titleOpenPrevious < 0)
+            {
+                float elapsed = TitleOpenAt - titleOpenPrevious;
+                if (elapsed > .05f) JumpTitleOpening(.05f - elapsed);
+            }
             var extent = ((RectTransform)titleBackdrop.parent).rect.size;
             // Bottom alignment keeps the roof; wide screens crop empty sky first.
             titleBackdrop.localScale = Vector3.one * Mathf.Max(extent.x / 1600f, extent.y / 900f);
@@ -175,7 +182,7 @@ namespace GoGhost.Duel
         static readonly float[] TitleCityLit = { 2.6f, 2.9f, 3.6f, 3.05f, 2.75f };
         // Each group's note, in the order they light: a step higher each time, the tower highest.
         static readonly int[] TitleCityNote = { 1, 3, 5, 4, 2 };
-        float titleOpenHeard;
+        float titleOpenPrevious;
         double titleOpenFrom = -1, titleBreathFrom, titleBeaconFrom;
         bool titleOpenPlain;
         // A launch's first frames are long. The opening waits in the dark until they run evenly.
@@ -212,7 +219,7 @@ namespace GoGhost.Duel
             // The opening clock starts negative while the school-logo splash plays, then crosses zero into the night sky.
             titleOpenFrom = System.Math.Max(now, OvMotion.EntranceStart) + TitleSplashDuration;
             titleBreathFrom = titleOpenFrom + TitleOpeningEnd; titleBeaconFrom = titleOpenFrom + 3.75;
-            titleOpenSteady = 0; titleOpenWaited = 0; titleOpenHeard = 0;
+            titleOpenSteady = 0; titleOpenWaited = 0; titleOpenPrevious = 0;
             return TitleSplashDuration + TitleOpenBeat;
         }
 
@@ -342,18 +349,18 @@ namespace GoGhost.Duel
                     JumpTitleOpening(TitleOpenBeat - t);
                     t = TitleOpenBeat;
                     // The cues that were jumped over stay silent; only the logo is heard.
-                    titleOpenHeard = TitleOpenBeat - .001f;
+                    titleOpenPrevious = TitleOpenBeat - .001f;
                 }
             }
             UpdateTitleSplash(splashAt);
             if (!titleOpenPlain)
             {
-                bool Reached(float at) => titleOpenHeard < at && t >= at;
+                bool Reached(float at) => titleOpenPrevious < at && t >= at;
                 for (int i = 0; i < TitleCityLit.Length; i++)
                     if (Reached(TitleCityLit[i])) PlayTitleCue("TitleLight" + TitleCityNote[i], .34f);
                 if (Reached(TitleLogoBeat)) PlayTitleCue("TitleLogo", .6f);
             }
-            titleOpenHeard = t;
+            titleOpenPrevious = t;
             if (titleBlocker != null && t >= TitleOpenBeat) { Destroy(titleBlocker); titleBlocker = null; }
             bool over = t >= TitleOpeningEnd;
             if (over) t = 1000;

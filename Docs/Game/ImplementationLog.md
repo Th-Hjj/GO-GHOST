@@ -1,5 +1,11 @@
 # GO GHOST slice implementation
 
+## 2026-12-14 — School splash during slow startup
+
+The initial three steady frames could be followed by another loading stall. The opening clock then counted the stall against the school splash. While the previous opening time is negative, `DuelUI.Title.cs` now limits the advance to 50 ms per update and shifts the queued title entrances by the same amount. The 2.6 s sequence and both skip inputs keep their timing on normal frames.
+
+Unity 6000.6.0f1 compiled the changed assembly and ran the duel scene in batch Play Mode. A 2.2 s main-thread stall at 0.30 s previously removed the marks on the next frame with peak alpha 0.104 and zero full-opacity frames. The same stall now resumes at 0.35 s and holds full opacity for 1.30 s, matching the unstalled control. Two simulated Space presses reached rooftop time 0 and the 4.2 s logo beat. Timing evidence is in `Logs/Splash-*.txt`. The CLI compile wait timed out, so compilation was checked in the running Editor. One temporary input fixture raised an exception restoring transient settings. The input check passed on rerun. Standalone launch and visual presentation on hardware were NOT TESTED. No player was rebuilt.
+
 ## 2026-12-09 — Final desktop packages with the GG icon
 
 Unity 6000.6.0f1 built version 1.0.0 from `2aebaea` with `BuildOptions.None`. The two ZIPs are in `Builds/CTIN-489 - Release Candidate - Thomas Walker/`. Both passed ZIP integrity checks and contain the controls, licenses and shipping game assembly. The F8 and F9 input hooks, developer mission jumps and playtest recorder are absent from both assemblies.

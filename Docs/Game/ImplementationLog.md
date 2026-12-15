@@ -1,5 +1,14 @@
 # GO GHOST slice implementation
 
+## 2026-12-14 — Final 1.0.0 splash fix packages
+
+Unity 6000.6.0f1 rebuilt both release profiles from `cf1f374` with `BuildOptions.None`. Both ZIPs passed integrity and icon checks, matched the previous file lists and contained the fixed opening clock in the shipping assembly. Drive revision history showed both original file IDs with the new byte counts and the December 9 versions immediately preceding them. The original local packages remain unchanged. The new packages are under `E:/GO-GHOST-Builds/cf1f374/Packages/` on the build machine.
+
+| Player | Build | Verification |
+| --- | --- | --- |
+| Windows x64 | 0 errors, 557 warnings, 85,257,616 bytes zipped | The extracted game responded on Direct3D 12 and exited with code 0. The existing ComputeBuffer disposal warning appeared at shutdown. Standalone splash timing was NOT OBSERVED. |
+| macOS Apple Silicon | 0 errors, 413 warnings, 66,766,982 bytes zipped | The main executable is arm64-only. Seven native files support arm64 and have executable permissions. The bundled App UI plugin also contains an Intel slice. Mac hardware launch was NOT TESTED. |
+
 ## 2026-12-14 — School splash during slow startup
 
 The initial three steady frames could be followed by another loading stall. The opening clock then counted the stall against the school splash. While the previous opening time is negative, `DuelUI.Title.cs` now limits the advance to 50 ms per update and shifts the queued title entrances by the same amount. The 2.6 s sequence and both skip inputs keep their timing on normal frames.

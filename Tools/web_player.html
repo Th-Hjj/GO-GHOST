@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GO GHOST</title>
+  <style>
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#0b0d12; color:#e6e9ef }
+    body { display:flex; align-items:center; justify-content:center; font:16px system-ui }
+    canvas { width:min(100vw,177.777778vh); height:min(100vh,56.25vw); outline:0 }
+    #unity-loading { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center }
+    progress { width:200px; height:6px; accent-color:#e6e9ef }
+    button { font:inherit; margin-top:16px; padding:.4em 1em; cursor:pointer }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1" aria-label="GO GHOST"></canvas>
+  <div id="unity-loading" role="status"><progress max="1" value="0" aria-label="Loading GO GHOST"></progress></div>
+  <script>
+    const canvas = document.querySelector("canvas");
+    const loading = document.querySelector("#unity-loading");
+    const progress = loading.querySelector("progress");
+    const files = __FILES__;
+    const parts = __PARTS__;
+    const url = name => "Build/" + name + "?v=" + files[name].sha256.slice(0, 16);
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+
+    function fail(error) {
+      console.error(error);
+      loading.style.display = "block";
+      const retry = document.createElement("button");
+      retry.textContent = "Retry";
+      retry.onclick = () => location.reload();
+      loading.replaceChildren(document.createTextNode(error.message || String(error)), document.createElement("br"), retry);
+    }
+
+    async function start() {
+      const loader = document.createElement("script");
+      await new Promise((resolve, reject) => {
+        loader.onload = resolve;
+        loader.onerror = () => reject(new Error("Could not load GO GHOST."));
+        loader.src = url("go-ghost.loader.js");
+        document.body.appendChild(loader);
+      });
+      const size = parts.reduce((sum, name) => sum + files[name].size, 0);
+      let loaded = 0;
+      const buffers = await Promise.all(parts.map(async name => {
+        const response = await fetch(url(name));
+        if (!response.ok) throw new Error("Download failed for " + name);
+        const data = await response.arrayBuffer();
+        if (data.byteLength !== files[name].size) throw new Error("Incomplete download. Please retry.");
+        if (crypto.subtle) {
+          const digest = await crypto.subtle.digest("SHA-256", data);
+          const hex = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+          if (hex !== files[name].sha256) throw new Error("Download verification failed. Please retry.");
+        }
+        loaded += data.byteLength;
+        progress.value = .65 * loaded / size;
+        return data;
+      }));
+      const dataUrl = URL.createObjectURL(new Blob(buffers));
+      buffers.length = 0;
+      try {
+        await createUnityInstance(canvas, {
+          dataUrl,
+          frameworkUrl: url("go-ghost.framework.js.unityweb"),
+          codeUrl: url("go-ghost.wasm.unityweb"),
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Th Hong", productName: "GO GHOST", productVersion: "__VERSION__",
+          autoSyncPersistentDataPath: true,
+          showBanner(message, type) {
+            if (type === "error") fail(new Error(message));
+            else console.warn(message);
+          }
+        }, fraction => { progress.value = .65 + .35 * fraction; });
+        loading.style.display = "none";
+        canvas.focus();
+      } finally {
+        URL.revokeObjectURL(dataUrl);
+      }
+    }
+
+    async function play() {
+      if (!navigator.locks) return start();
+      await navigator.locks.request("go-ghost-save", { ifAvailable: true }, async lock => {
+        if (!lock) throw new Error("GO GHOST is already open in another tab. Close it and retry.");
+        await start();
+        // Each tab has its own in-memory copy of IndexedDB. Hold the lock for this document.
+        await new Promise(() => {});
+      });
+    }
+    play().catch(fail);
+  </script>
+</body>
+</html>

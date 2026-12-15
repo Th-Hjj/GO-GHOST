@@ -34,7 +34,9 @@ Mission 2 victory marks the Alpha comparison point. Final Boss victory completes
 
 ## Builds and Editor checks
 
-The refreshed **Beta 33%** packages for Windows x64 and macOS include Happy’s starter Jump rule, personalized offline greeting, tutorial and victory lines. The desktop Kokoro bank contains Heart (speaker 0, Happy) and Michael (speaker 1, reserved for the player). Fixed dialogue uses recorded clips. [Download Beta 33%](https://github.com/Th-Hjj/GO-GHOST/releases/tag/beta-33)
+The 1.0.1 profiles target Windows x64, Apple Silicon macOS and Web. All three use recorded voice clips. Follow the [release procedure](../Collaboration.md#build-the-three-players) to create the players, license bundles and verification records. Development tools and playtest recording remain available in the Editor and development builds. The shipping players use normal saves.
+
+The Web player uses the browser viewport and refresh rate. With the default pause binding, P also opens the menu if the browser takes Esc. Assigning P to another action or rebinding Pause removes this fallback.
 
 **GO GHOST > Playtest > Wave 1 / Wave 2 / Wave 3 / Bonus Wave** opens that mission's preparation with empty Rules for a developer test, with the Test Room and Start Mission available. **Wave 3 Phase 2** opens Mission 3 preparation and Start Mission enters phase two directly. See [Maintenance](#maintenance) for **Check Game Flow**, and the [implementation log](ImplementationLog.md) for checks actually run.
 

@@ -104,6 +104,24 @@ The flags matter: `--force` is required because Git passes temporary files witho
 
 Status: Thomas's Windows PC configured and tested 2026-09-25. Thomas's laptop and Walker's machine: unknown.
 
+### Build the three players
+
+Use Unity 6000.6.0f1 on Windows with Windows x64, macOS Mono and Web support installed. Run Check Save Recovery and Check Game Flow from the GO GHOST Playtest menu before freezing the inputs. Use a new output directory outside the repository, with space for a complete Unity import.
+
+```powershell
+python Tools/release_players.py --editor "E:/Unity/6000.6.0f1/Editor/Unity.exe" --output "E:/GO-GHOST-Builds/new-release"
+```
+
+The default is all three targets. For one platform add `--targets Windows`, `--targets macOS` or `--targets Web`. A failed build stops the run. Read the platform log and choose a new directory for a retry. Keep the last accepted ZIPs separate.
+
+The tool copies tracked and non-ignored local inputs from Assets, Packages and ProjectSettings. Review the working tree first. The base commit alone does not identify an uncommitted build. `inputs.json` records input hashes and direct release dependencies. Only the isolated copy omits unused AI, Visual Scripting and 2D Animation packages, and keeps the locked Newtonsoft.Json version as a direct dependency for saves. Revisit these exclusions before adding a dependency on those packages, including SpriteSkin. Build profiles must point at the duel scene. Development and debugger options fail validation.
+
+Distribute only files from `Packages/`. Use `release.json` for hashes and Unity results. The Windows and Mac ZIPs contain controls and licenses. Check the extracted Windows player and its shutdown log. On Apple Silicon, check the app on hardware and verify the identity, icon, permissions, save upgrade and input. The package from a Windows host has no Developer ID notarization.
+
+For direct Mac distribution, use the extracted folder on Apple Silicon with Xcode tools, an installed Developer ID Application certificate and a reviewed [Unity Mono entitlements file](https://docs.unity3d.com/6000.6/Documentation/Manual/macoscodesigning.html). Run `python3 Tools/sign_macos.py "<extracted folder>" "<new output folder>" --identity "Developer ID Application: <certificate name>" --entitlements "<path to entitlements>"` for a signed copy. To submit to Apple, run with a fresh directory and add `--notarize-profile "<Keychain profile>"`. The tool checks Apple's result, staples and assesses the app before creating the notarized ZIP. Keep that ZIP and its printed SHA-256 together. Confirm a downloaded copy launches on another Mac. See [Apple's workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
+
+The Web ZIP has a root index.html. Serve its extracted contents over HTTPS or localhost. `Site/go-ghost/` contains the same files. The generated loader checks 15,000,000-byte data parts, uses versioned URLs, enables persistent storage sync and blocks another tab where Web Locks are available. Preserve the existing game URL to retain browser storage. A custom site wrapper needs the same file names, sizes, hashes, loader options and version. Keep its page styling and cover. Verify a fresh load, an interrupted download and retry, a second tab, Upload, refresh, Continue, Mission 1 and pause before publishing. Builds do not deploy the site.
+
 ### Package a desktop release
 
 Stage the player, `PLAYTEST-README.txt` and `Licenses/` in one directory. From the repository root, run `python Tools/package_player.py <staging-directory> <output.zip>` with Python 3.9 or newer. Put the ZIP outside the staging directory. The tool uses level-9 DEFLATE, preserves macOS executable permissions and checks the archive before replacing the output file.

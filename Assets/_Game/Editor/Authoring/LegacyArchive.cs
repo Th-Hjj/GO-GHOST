@@ -98,7 +98,7 @@ public static class LegacyArchive
                 "Archived GUID is already imported at " + current);
         }
         Debug.Log("Importing the verified local Legacy snapshot. Unity may show Missing signature; review that prompt in the Editor. After compilation, run Complete and Verify Restoration.");
-        AssetDatabase.ImportPackage(Path.Combine(ArchivePath, PackageName), false);
+        UnityEditor.AssetPackage.Package.Import(Path.Combine(ArchivePath, PackageName), false);
         Debug.Log("Legacy import requested. Current Play/build entry is unchanged.");
     }
 

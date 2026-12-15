@@ -25,7 +25,7 @@ public static class PitchPlaytest
         if(EditorApplication.isCompiling)return;
         if(EditorApplication.isPlaying)
         {
-            var game=Object.FindFirstObjectByType<DuelGame>();
+            var game=Object.FindAnyObjectByType<DuelGame>();
             if(game!=null && (game.Phase==DuelPhase.Menu||game.Phase==DuelPhase.Configure))Configure(game,wave);
             else Debug.Log("Stop Play Mode before choosing a new playtest wave.");
             return;
@@ -45,7 +45,7 @@ public static class PitchPlaytest
         if(state==PlayModeStateChange.EnteredPlayMode)
         {
             int wave=SessionState.GetInt(Key,0);SessionState.EraseInt(Key);
-            if(wave>0){var game=Object.FindFirstObjectByType<DuelGame>();if(game!=null)Configure(game,wave);}
+            if(wave>0){var game=Object.FindAnyObjectByType<DuelGame>();if(game!=null)Configure(game,wave);}
         }
         else if(state==PlayModeStateChange.EnteredEditMode)SessionState.EraseInt(Key);
     }

@@ -1,5 +1,13 @@
 # GO GHOST slice implementation
 
+## 2026-12-14 — GO GHOST 1.0.1 release closeout
+
+The [1.0.1 release](https://github.com/Th-Hjj/GO-GHOST/releases/tag/v1.0.1) pairs the three validated build 101 archives below with the final 52.5-second, 1080p60 trailer. Before updating the docs, 1,057 of 1,058 recorded build and packaging inputs matched `41363bd` byte for byte. The only difference was the Editor-only cold-start test runner in `BossEncounterSmoke.cs`. The trailer capture tools ran in a separate project.
+
+- All three ZIP hashes matched the release manifest. CRC checks, license checks and three packaging tests passed. The Windows x64 ZIP contents matched the previously launched D3D12 test copy. Windows is unsigned. The six macOS binaries are executable and arm64-only. The app has an ad hoc signature. Developer ID signing, notarization and a Mac hardware launch remain untested.
+- The extracted Web archive passed a fresh Edge run with software rendering. A partial download offered Retry, a second tab was blocked, Upload created a save and Continue restored preparation after reload. The test entered the Gunner fight and opened Pause. All six hosted build files matched the ZIP. Safari and mobile gameplay were not tested.
+- The [portfolio page](https://thhong.games/work/go-ghost) serves the same V7 MP4. Its SHA-256 is `4be296641163cdd0382ee4b265ccb2b995dd65ee3486cf46f56d64194e1113cc`. Playback, seeking and completion passed at 1440 and 390 CSS pixels in Edge.
+
 ## 2026-12-14 — 1.0.1 desktop and Web release checks
 
 Unity 6000.6.0f1. The desktop baseline was 1.0.0 under DefaultCompany with 557 Windows and 413 Mac build warnings. The local website still served 0.80.0. The new player identity is Th Hong, GO GHOST, com.thhong.goghost, build 101. A desktop upgrade copies an existing slot once and leaves the source intact. Slot revisions protect writes and completion against a newer session. A matching historical run can supply tutorial milestones. The release profiles exclude the tuning shortcuts and recorder. The Editor and development players retain them.

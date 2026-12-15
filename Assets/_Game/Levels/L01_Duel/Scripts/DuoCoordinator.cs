@@ -29,8 +29,7 @@ namespace GoGhost.Duel
         bool running,paused,gunStarted,swordStarted;
         int terrainVersion;
         float occludedSince=-1;
-        string planFailure;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         DuoCombination nextDebugCombo=DuoCombination.CrossExecution;
         public int DebugRequests {get;private set;}
         public string LastDebugResult {get;private set;}
@@ -47,7 +46,7 @@ namespace GoGhost.Duel
                 :!gunner.Motor.Grounded||!sword.Motor.Grounded?"actor airborne"
                 :gunner.Actions.Reloading?"gunner reloading"
                 :gunner.Perception.Facts.Confidence<.6f||sword.Perception.Facts.Confidence<.6f?"public contact insufficient":null;
-            if(rejection==null&&!Plan(LastDebugCombination))rejection=planFailure;
+            if(rejection==null&&!Plan(LastDebugCombination,out string reason))rejection=reason;
             LastDebugResult=rejection==null?"accepted real assembly":"rejected: "+rejection;
             Debug.Log($"[Duo debug] {LastDebugCombination}: {LastDebugResult}");
         }
@@ -189,10 +188,10 @@ namespace GoGhost.Duel
                 if(Time.time<nextCombo||sword.Tactics.DropPlanPending||gunner.Actions.Busy&&!gunner.Actions.SafeRecovery||sword.Actions.Busy&&!sword.Actions.SafeRecovery||gunner.Actions.Reloading
                     ||!gunner.Motor.Grounded||!sword.Motor.Grounded||gunFacts.Confidence<.6f||sword.Perception.Facts.Confidence<.6f)return;
                 var preferred=lastCombination==DuoCombination.CrossExecution?DuoCombination.SweepAndDrop:DuoCombination.CrossExecution;
-                if(!Plan(preferred)&&!Plan(lastCombination))nextCombo=Time.time+abortDelay;
+                if(!Plan(preferred,out _)&&!Plan(lastCombination,out _))nextCombo=Time.time+abortDelay;
             }
         }
-        bool Plan(DuoCombination kind)
+        bool Plan(DuoCombination kind, out string planFailure)
         {
             Combination=kind;
             planFailure="no nearby pair passes reachability, ally lane, timing and escape checks";

@@ -446,7 +446,7 @@ namespace GoGhost.Duel
         static readonly Comparison<RaycastHit2D> ByDistance = (a, b) => a.distance.CompareTo(b.distance);
         static ContactFilter2D ActorFilter()
         {
-            var filter = new ContactFilter2D().NoFilter();
+            var filter = ContactFilter2D.noFilter;
             filter.SetLayerMask(LayerMask.GetMask("Player", "Enemy"));
             filter.useTriggers = Physics2D.queriesHitTriggers;
             return filter;

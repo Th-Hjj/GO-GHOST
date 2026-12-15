@@ -51,7 +51,9 @@ public static partial class BossEncounterSmoke
         Require(AvailableButton("TutorialOff") == null && AvailableButton("TutorialOn") == null, "Character creation still offers the tutorial choice.");
         yield return Shot("creation");
         yield return CheckMenu("creation", false);
-        game.CompleteCharacterCreation();
+        yield return Click("CreateCharacterContinue");
+        yield return WaitFor(() => game.Phase == DuelPhase.Configure, "Upload did not finish.", 45);
+        Note("PASS real Upload button, audio preload and character creation.");
         Require(game.Phase == DuelPhase.Configure && game.DraftLoadout.TotalRules == 0, "Tutorial-off creation did not open empty configuration.");
         yield return Settle(1f);
         yield return Shot("overview");

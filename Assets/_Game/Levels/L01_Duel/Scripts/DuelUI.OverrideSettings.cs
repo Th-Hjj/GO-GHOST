@@ -163,9 +163,9 @@ namespace GoGhost.Duel
 
             OvSettingsGroup("Display", frame, SettingsRight, top);
             y = first;
-            OvOnOff("Fullscreen", OvSettingsRow("Fullscreen", frame, SettingsRight, y), GameSettings.Fullscreen, on => SetDisplay(on, GameSettings.VSync));
-            // The browser page sizes the canvas, so Resolution is left out there.
             bool web = Application.platform == RuntimePlatform.WebGLPlayer;
+            if (web) GameSettings.Fullscreen = Screen.fullScreen;
+            OvOnOff("Fullscreen", OvSettingsRow("Fullscreen", frame, SettingsRight, y), GameSettings.Fullscreen, on => SetDisplay(on, GameSettings.VSync));
             float listTop = 0;
             if (!web)
             {
@@ -176,9 +176,9 @@ namespace GoGhost.Duel
                 OvOption("Resolution", current.x + " × " + current.y, row, new Vector2(201, 0), new Vector2(250, 44), () => { resolutionOpen = !resolutionOpen; Show(); },
                     fill, resolutionOpen ? OverridePalette.Ink : OverridePalette.Text, 28, -1, -1, fill, TextAlignmentOptions.Capline);
                 listTop = y + SettingsRow + 4;
+                y += SettingsPitch;
+                OvOnOff("VSync", OvSettingsRow("VSync", frame, SettingsRight, y), GameSettings.VSync, on => SetDisplay(GameSettings.Fullscreen, on));
             }
-            y += SettingsPitch;
-            OvOnOff("VSync", OvSettingsRow("VSync", frame, SettingsRight, y), GameSettings.VSync, on => SetDisplay(GameSettings.Fullscreen, on));
             y += SettingsRow + groupGap;
             OvSettingsGroup("Accessibility", frame, SettingsRight, y);
             y += 38;
@@ -403,6 +403,12 @@ namespace GoGhost.Duel
         // The next key or mouse button is bound. Esc cancels listening.
         void UpdateOverlayInput()
         {
+            if (overlay == OverlayPage.Settings && Application.platform == RuntimePlatform.WebGLPlayer
+                && GameSettings.Fullscreen != Screen.fullScreen)
+            {
+                GameSettings.Fullscreen = Screen.fullScreen;
+                Show();
+            }
             // Leaving Settings cuts the voice check off.
             if (overlay != OverlayPage.Settings && voiceCheck != null && voiceCheck.isPlaying) voiceCheck.Stop();
             if (!OverlayOpen) return;

@@ -223,7 +223,7 @@ namespace GoGhost.Duel
         }
         public void Trace(string message)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if(Diagnostics)Debug.Log($"[Boss {ActorId} {Time.time:0.00}] {message}");
 #endif
         }

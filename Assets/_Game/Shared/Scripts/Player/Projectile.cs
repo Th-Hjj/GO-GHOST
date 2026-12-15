@@ -69,7 +69,7 @@ public class Projectile : MonoBehaviour
     public static bool TerrainHit(Vector2 from, Vector2 to, float radius, out RaycastHit2D blocker, bool throughOneWay)
     {
         Vector2 delta = to - from;
-        var filter = new ContactFilter2D().NoFilter();
+        var filter = ContactFilter2D.noFilter;
         filter.SetLayerMask(1 << GroundLayer);
         filter.useTriggers = Physics2D.queriesHitTriggers;
         Physics2D.CircleCast(from, radius, delta.normalized, filter, terrainHits, delta.magnitude);
@@ -171,7 +171,7 @@ public class Projectile : MonoBehaviour
             reachesBoundary = edge <= distance;
             distance = Mathf.Min(distance, edge);
         }
-        var sweep = new ContactFilter2D().NoFilter();
+        var sweep = ContactFilter2D.noFilter;
         sweep.SetLayerMask(Physics2D.DefaultRaycastLayers);
         sweep.useTriggers = Physics2D.queriesHitTriggers;
         Physics2D.CircleCast(rb.position, Radius, travel.normalized, sweep, sweepHits, distance);

@@ -58,7 +58,7 @@ namespace GoGhost.Duel
                 view.GetUniversalAdditionalCameraData().cameraStack.Add(fighters);
                 // 2D lights follow a camera's layers too, so the fighters' camera needs a light of its own.
                 // It is a point light wide enough to be even: a second global light on a sorting layer is an error.
-                foreach (var source in FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+                foreach (var source in FindObjectsByType<Light2D>())
                 {
                     if (source.lightType != Light2D.LightType.Global) continue;
                     var dormant = new GameObject("Result fighters light");

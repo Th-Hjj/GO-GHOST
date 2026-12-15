@@ -15,7 +15,7 @@ namespace GoGhost.Duel
             ui.WipeThen(1, () =>
             {
                 if (!TrainingPending || Paused || DeveloperToolsOpen) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
                 if (PlayMetrics.RunActive)
                 {
                     if (guided) PlayMetrics.Run.guidedTestRoomVisits++;
@@ -82,7 +82,7 @@ namespace GoGhost.Duel
                 if (playerRespawnAt == 0)
                 {
                     playerRespawnAt = Time.time + 1.2f;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
                     if (!GhostArena) PlayMetrics.RecordTrainingDeath();
 #endif
                 }

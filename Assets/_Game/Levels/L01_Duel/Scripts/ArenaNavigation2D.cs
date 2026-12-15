@@ -86,7 +86,7 @@ namespace GoGhost.Duel
         internal void EndRouteBatch() { if (--routeBatchDepth == 0) routeStartReady = false; }
         ContactFilter2D GroundFilter()
         {
-            var filter = new ContactFilter2D().NoFilter();
+            var filter = ContactFilter2D.noFilter;
             filter.SetLayerMask(groundMask); filter.useTriggers = Physics2D.queriesHitTriggers;
             return filter;
         }

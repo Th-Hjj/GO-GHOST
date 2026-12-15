@@ -46,7 +46,7 @@ namespace GoGhost.Duel
             movement = player.GetComponent<PlayerMovement>(); dodge = player.GetComponent<PlayerDodge>();
             body = player.GetComponent<Rigidbody2D>(); shape = player.GetComponent<Collider2D>();
             combatRoot = player.transform.parent;
-            foreach (var collider in Object.FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
+            foreach (var collider in Object.FindObjectsByType<Collider2D>())
             {
                 if (!collider.enabled || collider.isTrigger || collider.gameObject.layer != LayerMask.NameToLayer("Ground")) continue;
                 var bounds = collider.bounds;

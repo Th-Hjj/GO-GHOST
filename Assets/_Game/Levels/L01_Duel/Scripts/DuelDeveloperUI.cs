@@ -9,7 +9,7 @@ namespace GoGhost.Duel
 {
     public sealed partial class DuelUI
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         sealed class DeveloperFieldView
         {
             public TMP_InputField Input;
@@ -41,7 +41,7 @@ namespace GoGhost.Duel
         // Consume the developer shortcut before player input in development sessions.
         void Update()
         {
-            if(game==null||Keyboard.current==null)return;
+            if((!Application.isEditor && !Debug.isDebugBuild)||game==null||Keyboard.current==null)return;
             if(Keyboard.current.f8Key.wasPressedThisFrame||(game.DeveloperToolsOpen&&Keyboard.current.escapeKey.wasPressedThisFrame))
             {developerShortcutFrame=Time.frameCount;game.ToggleDeveloperTools();}
         }

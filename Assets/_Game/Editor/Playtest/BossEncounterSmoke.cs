@@ -27,7 +27,49 @@ public static partial class BossEncounterSmoke
     public static void RunInEditor() => Start(false);
     [MenuItem("GO GHOST/Playtest/Check Save Continue Flow")]
     public static void RunSaveRecoveryInEditor() => Start(false, true);
-    public static void RunBatch() => Start(true);
+    // A cold -executeMethod can be followed by one last synchronous script reload.
+    // Queue the request across that reload before opening isolated test storage.
+    const string BatchState = "GO_GHOST.FlowBatch";
+    static double idleSince;
+
+    public static void RunBatch()
+    {
+        if (!Application.isBatchMode) throw new InvalidOperationException("Use Check Game Flow in the Editor.");
+        SessionState.SetInt(BatchState, 1);
+        ResumeBatchRequest();
+    }
+
+    [InitializeOnLoadMethod]
+    static void ResumeBatchRequest()
+    {
+        if (!Application.isBatchMode || SessionState.GetInt(BatchState, 0) == 0) return;
+        idleSince = EditorApplication.timeSinceStartup;
+        EditorApplication.update -= WaitForImport;
+        EditorApplication.update += WaitForImport;
+    }
+
+    static void WaitForImport()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        {
+            idleSince = EditorApplication.timeSinceStartup;
+            return;
+        }
+        if (EditorApplication.timeSinceStartup - idleSince < 2) return;
+        EditorApplication.update -= WaitForImport;
+        try
+        {
+            if (SessionState.GetInt(BatchState, 0) != 1 || EditorUtility.scriptCompilationFailed)
+                throw new InvalidOperationException("Compilation failed or the running flow lost its state during a script reload.");
+            SessionState.SetInt(BatchState, 2);
+            Start(true);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogException(ex);
+            EditorApplication.Exit(1);
+        }
+    }
 
     static void Start(bool batchMode, bool saveOnly = false)
     {
@@ -193,7 +235,11 @@ public static partial class BossEncounterSmoke
         if (!saveRecoveryOnly) File.WriteAllText("Logs/BossEncounter/game-flow.txt", content);
         if (failure == null) Debug.Log(message + "; report=" + reportDirectory);
         else Debug.LogError(message + "; report=" + reportDirectory);
-        if (batch) EditorApplication.Exit(failure == null ? 0 : 1);
+        if (batch)
+        {
+            SessionState.EraseInt(BatchState);
+            EditorApplication.Exit(failure == null ? 0 : 1);
+        }
     }
 }
 #endif

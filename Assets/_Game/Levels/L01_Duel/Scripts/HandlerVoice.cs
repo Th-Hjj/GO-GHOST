@@ -491,10 +491,16 @@ namespace GoGhost.Duel
             get
             {
                 if (!Audible) return 0;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Web Audio does not expose an output sample buffer. Keep the
+                // existing bars moving only while the recorded voice is audible.
+                return speaker.volume * AudioListener.volume * .12f;
+#else
                 speaker.GetOutputData(levelSamples, 0);
                 float sum = 0;
                 foreach (float sample in levelSamples) sum += sample * sample;
                 return Mathf.Sqrt(sum / levelSamples.Length);
+#endif
             }
         }
 

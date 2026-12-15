@@ -161,7 +161,7 @@ namespace GoGhost.Duel
             actor.Navigation.TryDash(from,from+direction*length,size,out end);
             // The moving target is predicted at arrival, not frozen as a blocker at its current
             // location. The motor still sweeps the actual player every physics step and stops.
-            var filter=new ContactFilter2D().NoFilter();
+            var filter=ContactFilter2D.noFilter;
             filter.SetLayerMask((1<<LayerMask.NameToLayer("Player"))|(1<<LayerMask.NameToLayer("Enemy")));
             filter.useTriggers=Physics2D.queriesHitTriggers;
             Physics2D.BoxCast(from,size-Vector2.one*.025f,0,direction,filter,drawHits,Vector2.Distance(from,end));

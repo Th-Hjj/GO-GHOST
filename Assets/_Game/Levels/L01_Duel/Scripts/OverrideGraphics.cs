@@ -469,7 +469,7 @@ namespace GoGhost.Duel
         public TMP_Text Label, Icon;
         public Color Fill, Ink;
         // Waiting colour for a control whose fill carries meaning, such as the target card.
-        public Color? Dimmed;
+        [System.NonSerialized] public Color? Dimmed;
         public float Shift = 12, EnterDelay = -1, EnterDistance = 90;
         // -1 enters from the left, 1 from the right.
         public float EnterSide = -1;
@@ -772,7 +772,7 @@ namespace GoGhost.Duel
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DrawGuide : MaskableGraphic
     {
-        public CharacterAppearance Appearance;
+        [System.NonSerialized] public CharacterAppearance Appearance;
         public float Thickness = 26;
         // The brush ring that travels with the strokes.
         public Color Brush = Color.white;
@@ -917,7 +917,7 @@ namespace GoGhost.Duel
     // Gently pulses the character-creation "Draw Here" prompt while untouched, then fades out on the first mark.
     public sealed class DrawPromptFade : MonoBehaviour
     {
-        public CharacterAppearance Appearance;
+        [System.NonSerialized] public CharacterAppearance Appearance;
         CanvasGroup group;
         float pulseClock;
         const float FadeSeconds = .18f, PulsePeriod = 1.6f;

@@ -41,7 +41,7 @@ namespace GoGhost.Duel
             CreateEncounter(false);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         // Developer shortcut: the next Wave 3 entry starts in phase two at full player health.
         public void QueueFinalBossPhaseTwo() { resumeFinalBossPhaseTwo = true; finalBossPhaseTwoHealth = -1; }
 #endif
@@ -68,7 +68,7 @@ namespace GoGhost.Duel
             finalBossPhaseTwoHealth = Player != null ? Player.CurrentHealth : -1;
             FinalBossPhaseTwoReached = true;
             FinalBossCutscene = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (PlayMetrics.Current != null)
             {
                 PlayMetrics.Current.phaseOneExitPlayerHealth = finalBossPhaseTwoHealth;
@@ -137,7 +137,7 @@ namespace GoGhost.Duel
             while (boss.Axe.Transitioning) yield return null;
             finalBossTransition = null;
             FinalBossCutscene = false;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             MetricsStage();
 #endif
             ui.ClearSidebarSeal();

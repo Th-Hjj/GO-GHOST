@@ -148,6 +148,7 @@ public static class SaveRegressionCheck
             Require(GameSave.Read(out _) == null && GameSave.LastMessage.Contains("newer"), "Future main fell back to an older save.");
             Require(!GameSave.Write(Snapshot("downgrade", 1), png), "Current writer overwrote a future main.");
             Require(!GameSave.Write(future, png), "Writer accepted a future input schema.");
+            Require(!GameSave.Delete(), "Clearing an older run removed a future primary.");
             Require(Same(main, File.ReadAllBytes(Main(folder))) && Same(backup, File.ReadAllBytes(Backup(folder))), "Future-version refusal changed committed files.");
         });
 
@@ -159,7 +160,38 @@ public static class SaveRegressionCheck
             var backup = File.ReadAllBytes(Backup(folder));
             Require(GameSave.Read(out _) == null && GameSave.LastMessage.Contains("newer"), "Future backup was accepted.");
             Require(!GameSave.Write(Snapshot("downgrade", 1), png), "Current writer bypassed a future recovery slot.");
+            Require(!GameSave.Delete(), "Clearing an older run removed a future backup.");
             Require(!File.Exists(Main(folder)) && Same(backup, File.ReadAllBytes(Backup(folder))), "Future backup protection changed the slot.");
+        });
+
+        Check("publisher-migration", folder =>
+        {
+            var old = Path.Combine(folder, "old");
+            var current = Path.Combine(folder, "current");
+            string source = Path.Combine(old, "Save");
+            Directory.CreateDirectory(source);
+            File.WriteAllText(Main(source), "old slot");
+            File.WriteAllText(Backup(source), "old backup");
+            File.WriteAllBytes(Path.Combine(source, "face.png"), png);
+            DesktopSaveMigration.CopySlot(old, current);
+            string migrated = Path.Combine(current, "Save");
+            Require(File.ReadAllText(Main(migrated)) == "old slot" && File.ReadAllText(Backup(migrated)) == "old backup"
+                && Same(File.ReadAllBytes(Path.Combine(migrated, "face.png")), png), "Migration missed a file.");
+            File.WriteAllText(Main(migrated), "new slot");
+            DesktopSaveMigration.CopySlot(old, current);
+            Require(File.ReadAllText(Main(migrated)) == "new slot" && File.ReadAllText(Main(source)) == "old slot",
+                "Migration replaced a player save.");
+        });
+
+        Check("stale-session", folder =>
+        {
+            string first = GameSave.SlotRevision();
+            Require(GameSave.WriteIfCurrent(Snapshot("first", 1), png, ref first), "Initial write failed.");
+            string second = first;
+            Require(GameSave.WriteIfCurrent(Snapshot("second", 2), png, ref second), "Second session failed.");
+            Require(!GameSave.WriteIfCurrent(Snapshot("stale", 1), null, ref first) && !GameSave.DeleteIfCurrent(first),
+                "An old session changed the newer slot.");
+            Require(GameSave.Read(out _).name == "second" && GameSave.DeleteIfCurrent(second), "Current owner could not clear.");
         });
 
         Check("failed-staging", folder =>

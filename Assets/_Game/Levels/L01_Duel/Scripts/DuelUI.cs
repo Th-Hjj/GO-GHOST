@@ -192,7 +192,7 @@ namespace GoGhost.Duel
 
         void BuildPageContent()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             developerFields.Clear();
 #endif
             dialogueExits.Clear();
@@ -203,7 +203,7 @@ namespace GoGhost.Duel
             preparationCount=null; waveTitle=null; lastPreparationCount=-1;
             ResetBattleStatus();
             policeHealth=System.Array.Empty<TMP_Text>(); policeFill=System.Array.Empty<UnityEngine.UI.Graphic>();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if(game.DeveloperToolsOpen)
             {
                 if(ruleSidebar!=null)ruleSidebar.gameObject.SetActive(false);

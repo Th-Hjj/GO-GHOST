@@ -37,7 +37,9 @@ namespace GoGhost.Duel
         public IReadOnlyList<DeveloperParameter> DeveloperParameters => developerParameters;
         DeveloperParameter[] developerParameters;
         float[] developerValues;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         bool developerResumeOnClose;
+#endif
 
         readonly BossMoveTuning[] axeTuning = new BossMoveTuning[System.Enum.GetValues(typeof(FinalBossAxe.Move)).Length];
         readonly BossMoveTuning[] phaseTwoTuning = new BossMoveTuning[(int)FinalBossBoxer.Punch.Meteor + 1];
@@ -48,7 +50,7 @@ namespace GoGhost.Duel
             for (int i = 1; i < phaseTwoTuning.Length; i++) phaseTwoTuning[i] = FinalBossBoxer.DefaultTuning((FinalBossBoxer.Punch)i);
         }
         public BossMoveTuning GetBossMoveTuning(bool phaseTwo, int move) => (phaseTwo ? phaseTwoTuning : axeTuning)[move];
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         public void SetBossMoveTuning(bool phaseTwo, int move, BossMoveTuning value)
         {
             if (!DeveloperToolsOpen) return;
@@ -94,7 +96,7 @@ namespace GoGhost.Duel
         }
 
         public float GetDeveloperValue(DeveloperSetting id)=>developerValues[(int)id];
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         public bool SetDeveloperValue(DeveloperSetting id,float value)
         {
             int index=(int)id;
@@ -137,7 +139,7 @@ namespace GoGhost.Duel
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         public bool GetDeveloperHealth(int actor,out int current,out int maximum)
         {
             current=maximum=0;

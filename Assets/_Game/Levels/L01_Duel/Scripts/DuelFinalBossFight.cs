@@ -142,7 +142,7 @@ namespace GoGhost.Duel
             try { BindEncounterRules(); }
             finally { DraftLoadout = installed; }
             InvadedRuleCount++;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (PlayMetrics.Current?.invadedRules != null)
             {
                 var expression = ConditionalCatalog.Expression(rule);

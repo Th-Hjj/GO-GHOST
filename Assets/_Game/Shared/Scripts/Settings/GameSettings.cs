@@ -111,6 +111,11 @@ public static class GameSettings
 
     public static bool Pressed(int index)
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // A browser can consume Escape when it leaves fullscreen.
+        if (index == Pause && paths[Pause] == DefaultPaths[Pause] && Keyboard.current != null
+            && Keyboard.current.pKey.wasPressedThisFrame && Array.IndexOf(paths, "<Keyboard>/p") < 0) return true;
+#endif
         return InputSystem.FindControl(paths[index]) is ButtonControl control && control.wasPressedThisFrame;
     }
 

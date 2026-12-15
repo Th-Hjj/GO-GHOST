@@ -11,6 +11,8 @@ namespace GoGhost.Duel
         string assetsFailure;
         // Upload is a fixed scan: two passes of the line, then one flash.
         const float UploadSeconds = 2.1f, UploadFinishSeconds = .32f;
+        const float PreloadStallSeconds = 30f;
+        double preloadProgressAt;
         internal float StartupProgress { get; private set; } = -1f;
         internal bool StartupFailed { get; private set; }
 
@@ -20,6 +22,7 @@ namespace GoGhost.Duel
             if (preload != null) StopCoroutine(preload);
             assetsReady = false;
             assetsFailure = null;
+            preloadProgressAt = Time.realtimeSinceStartupAsDouble;
             preload = StartCoroutine(PreloadAssets());
         }
 
@@ -39,11 +42,21 @@ namespace GoGhost.Duel
 
         IEnumerator PrepareGame()
         {
+            // StartCoroutine runs up to the first yield before assigning its handle.
+            // Never finish a failed upload synchronously and leave a stale handle.
+            yield return null;
             if (!assetsReady && preload == null) BeginPreload();
             float started = Time.unscaledTime;
             while (true)
             {
                 if (assetsFailure != null) { FailStartup(assetsFailure); yield break; }
+                if (!assetsReady && Time.realtimeSinceStartupAsDouble - preloadProgressAt >= PreloadStallSeconds)
+                {
+                    if (preload != null) StopCoroutine(preload);
+                    preload = null;
+                    FailStartup("Audio loading stopped making progress.");
+                    yield break;
+                }
                 float part = (Time.unscaledTime - started) / UploadSeconds;
                 if (part >= 1 && assetsReady) break;
                 SetStartupProgress(Mathf.Min(part, .99f));
@@ -70,23 +83,42 @@ namespace GoGhost.Duel
                 if (prefab == null) { PreloadFailed("Missing encounter prefab."); yield break; }
                 foreach (var set in prefab.GetComponentsInChildren<SfxSet>(true)) set.CollectAudioClips(clips);
             }
-            foreach (var entry in VoiceStudioCatalog.Current.lines)
+            // On Web, waiting one frame per voice line can leave Upload at 99% for
+            // many seconds. Keep a small batch in flight and consume it in order.
+            var lines = VoiceStudioCatalog.Current.lines;
+            const int batchSize = 12;
+            var pending = new ResourceRequest[batchSize];
+            for (int first = 0; first < lines.Length; first += batchSize)
             {
-                string line = entry.key;
-                if (!handler.TryGetLine(line, out var clip))
+                int count = Mathf.Min(batchSize, lines.Length - first);
+                for (int i = 0; i < count; i++)
                 {
-                    var request = Resources.LoadAsync<AudioClip>(line);
-                    yield return request;
-                    frame = Time.realtimeSinceStartup;
-                    clip = request.asset as AudioClip;
-                    if (clip == null) { PreloadFailed("Missing voice line " + line); yield break; }
-                    handler.CacheLine(line, clip);
+                    string key = lines[first + i].key;
+                    pending[i] = handler.TryGetLine(key, out _) ? null : Resources.LoadAsync<AudioClip>(key);
                 }
-                if (entry.profileMission > 0) preparationVoice.CacheLine(line, clip);
-                clips.Add(clip);
+                for (int i = 0; i < count; i++)
+                {
+                    preloadProgressAt = Time.realtimeSinceStartupAsDouble;
+                    var entry = lines[first + i];
+                    if (!handler.TryGetLine(entry.key, out var clip))
+                    {
+                        var request = pending[i];
+                        if (request != null && !request.isDone)
+                        {
+                            yield return request;
+                            frame = Time.realtimeSinceStartup;
+                        }
+                        clip = request?.asset as AudioClip;
+                        if (clip == null) { PreloadFailed("Missing voice line " + entry.key); yield break; }
+                        handler.CacheLine(entry.key, clip);
+                    }
+                    if (entry.profileMission > 0) preparationVoice.CacheLine(entry.key, clip);
+                    clips.Add(clip);
+                }
             }
             foreach (var clip in clips)
             {
+                preloadProgressAt = Time.realtimeSinceStartupAsDouble;
                 if (clip.loadState == AudioDataLoadState.Loaded) continue;
                 if (Time.realtimeSinceStartup - frame > .004f) { yield return null; frame = Time.realtimeSinceStartup; }
                 if (clip.loadState != AudioDataLoadState.Loading && !clip.LoadAudioData())

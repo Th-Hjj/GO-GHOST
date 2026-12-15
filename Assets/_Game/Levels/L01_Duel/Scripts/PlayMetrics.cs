@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,6 +9,9 @@ using UnityEngine;
 // Duel-owned observations only. No gameplay decisions or Shared -> level dependencies.
 public static class PlayMetrics
 {
+    // Instrumentation can also be requested on a non-development player.
+    // Do not start a playtest or access saved telemetry in that case.
+    internal static bool Enabled => Application.isEditor || Debug.isDebugBuild;
     [Serializable] public sealed class ActionStats
     {
         public string action;
@@ -152,6 +155,7 @@ public static class PlayMetrics
     public static void ResetRun() => ResetRun(null, null);
     public static void ResetRun(string difficulty, string tutorial, string previousRunId = null)
     {
+        if (!Enabled) return;
         if (Current != null) Finish("abandoned", false);
         EndRun("new_game");
         if (string.IsNullOrEmpty(sessionId)) sessionId = Guid.NewGuid().ToString("N");
@@ -169,6 +173,7 @@ public static class PlayMetrics
     public static void ResumeRun(string runId) => ResumeRun(runId, null, 0);
     public static void ResumeRun(string runId, string difficulty, int wave)
     {
+        if (!Enabled) return;
         if (Current != null) Finish("abandoned", false);
         EndRun("continue");
         run = null; Current = null; counting = false; LastSaveError = null;
@@ -223,7 +228,7 @@ public static class PlayMetrics
     }
     public static void ChangeSavedDifficulty(string runId, string value, int wave)
     {
-        if (string.IsNullOrEmpty(runId)) return;
+        if (!Enabled || string.IsNullOrEmpty(runId)) return;
         try
         {
             string path = Path.Combine(DirectoryPath, runId + ".json");
@@ -311,7 +316,7 @@ public static class PlayMetrics
     public static void RecordTrainingDeath() { if (RunActive) { run.trainingDeaths++; Save(); } }
     public static void BeginAttempt(int wave, ConditionalLoadout loadout, float[] tuning, bool waveJump, bool tuned, int finalBossPhase = 0)
     {
-        if (wave < 1 || wave > DuelGame.FinalBossWave) return;
+        if (!Enabled || wave < 1 || wave > DuelGame.FinalBossWave) return;
         if (!RunActive) ResetRun();
         if (Current != null) Finish("abandoned", false);
         Current = new Attempt { attemptId = Guid.NewGuid().ToString("N"), wave = wave,

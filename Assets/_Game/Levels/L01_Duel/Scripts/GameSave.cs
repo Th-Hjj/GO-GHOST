@@ -42,6 +42,62 @@ namespace GoGhost.Duel
         public static bool Exists => File.Exists(Path.Combine(Folder, DataName)) || File.Exists(Path.Combine(Folder, BackupName));
         public static string LastMessage { get; private set; }
 
+        // Older releases did not assign a runId. Compare the actual committed
+        // generations, including the recovery source, across every write.
+        public static string SlotRevision()
+        {
+            try
+            {
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                string Digest(string name)
+                {
+                    string path = Path.Combine(Folder, name);
+                    if (!File.Exists(path)) return "-";
+                    using var file = File.OpenRead(path);
+                    return Convert.ToBase64String(hash.ComputeHash(file));
+                }
+                return Digest(DataName) + ":" + Digest(BackupName);
+            }
+            catch (Exception e) { Debug.LogWarning("Save check failed: " + e.Message); return null; }
+        }
+
+        static IDisposable LockSlot()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // The page holds a Web Lock before Unity mounts its private filesystem.
+            return null;
+#else
+            Directory.CreateDirectory(Folder);
+            return File.Open(Path.Combine(Folder, "save.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+#endif
+        }
+
+        static bool StillCurrent(string expected)
+        {
+            if (expected != null && expected == SlotRevision()) return true;
+            LastMessage = "Save changed or unavailable. Return to the title and choose Continue.";
+            return false;
+        }
+
+        public static bool WriteIfCurrent(SaveData data, byte[] face, ref string revision)
+        {
+            try
+            {
+                using var guard = LockSlot();
+                if (!StillCurrent(revision) || !Write(data, face)) return false;
+                revision = SlotRevision();
+                if (revision != null) return true;
+                LastMessage = "Could not verify the saved run. Return to the title and choose Continue.";
+                return false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Save unavailable: " + e.Message);
+                LastMessage = "Could not save. Please try again.";
+                return false;
+            }
+        }
+
         // A bool result remains source compatible with statement-style callers.
         public static bool Write(SaveData data, byte[] face)
         {
@@ -67,6 +123,11 @@ namespace GoGhost.Duel
             try
             {
                 string path = Path.Combine(folder, runId + ".json");
+#if !UNITY_EDITOR && (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX)
+                // Only read the matching old run. Never copy the playtest history.
+                if (!File.Exists(path) && Path.GetFileName(runId) == runId)
+                    path = Path.Combine(DesktopSaveMigration.PreviousFolder(), "Analytics", runId + ".json");
+#endif
                 if (!File.Exists(path)) return default;
                 var old = JObject.Parse(File.ReadAllText(path));
                 if ((string)old["runId"] != runId || (int?)old["schemaVersion"] != 5 || (bool?)old["gameCleared"] == true)
@@ -80,10 +141,21 @@ namespace GoGhost.Duel
             }
         }
 
-        public static bool Delete()
+        public static bool Delete() => DeleteIfCurrent(SlotRevision());
+
+        public static bool DeleteIfCurrent(string revision)
         {
             try
             {
+                using var guard = LockSlot();
+                if (!StillCurrent(revision)) return false;
+                ReadRecord(Path.Combine(Folder, DataName), Folder, out _, out bool newerMain, out _);
+                ReadRecord(Path.Combine(Folder, BackupName), Folder, out _, out bool newerBackup, out _);
+                if (newerMain || newerBackup)
+                {
+                    LastMessage = "This save needs a newer version of GO GHOST.";
+                    return false;
+                }
                 // Remove recoverable older generations before deleting the current
                 // slot, so a completed deletion cannot resurrect an old run.
                 foreach (string name in new[] { BackupName, TempName, DataName })
@@ -369,6 +441,8 @@ namespace GoGhost.Duel
     public sealed partial class DuelGame
     {
         bool savingRun, faceSaved, tutorialDone;
+        string savedRevision;
+        bool ownsSlot;
         string savedRunId, tutorialLine;
         bool saveFailed, savedRulesNeedRepair;
         public string SaveNotice { get; private set; }
@@ -392,13 +466,14 @@ namespace GoGhost.Duel
             if (Phase == DuelPhase.Menu)
             {
                 // Patch only the selected slot. An abandoned creation or an Editor run may still be in memory.
+                string revision = GameSave.SlotRevision();
                 var slot = GameSave.Read(out var drawing);
                 if (slot != null)
                 {
                     slot.difficulty = value;
-                    if (GameSave.Write(slot, drawing))
+                    if (GameSave.WriteIfCurrent(slot, drawing, ref revision))
                     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
                         PlayMetrics.ChangeSavedDifficulty(slot.runId, value.ToString(), slot.wave);
 #endif
                         SaveNotice = null;
@@ -410,7 +485,7 @@ namespace GoGhost.Duel
             }
             if (!CanChangeDifficulty) return false;
             Difficulty = value;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.ChangeDifficulty(value.ToString(), Wave, Phase);
 #endif
             if (Phase != DuelPhase.CharacterCreation) SaveGame();
@@ -429,7 +504,7 @@ namespace GoGhost.Duel
         void SaveGame()
         {
             if (!savingRun || Appearance == null) return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (PlayMetrics.Run != null) savedRunId = PlayMetrics.Run.runId;
 #endif
             int reached = Phase == DuelPhase.Between ? Wave + 1 : Wave;
@@ -439,8 +514,9 @@ namespace GoGhost.Duel
                 tutorialDone = tutorialDone, tutorialLine = tutorialLine, runId = savedRunId,
                 operations = DraftLoadout.Copy().Operations, difficulty = Difficulty
             };
-            if (GameSave.Write(data, faceSaved ? null : Appearance.ExportPng()))
+            if (GameSave.WriteIfCurrent(data, faceSaved ? null : Appearance.ExportPng(), ref savedRevision))
             {
+                ownsSlot = true;
                 faceSaved = true;
                 if (saveFailed || (savedRulesNeedRepair && ConditionalCatalog.IsValid(DraftLoadout))) SaveNotice = null;
                 saveFailed = false;
@@ -459,16 +535,19 @@ namespace GoGhost.Duel
         public void ContinueGame()
         {
             if (DeveloperToolsOpen) return;
+            string revision = GameSave.SlotRevision();
             var data = GameSave.Read(out var face);
             SaveNotice = GameSave.LastMessage;
             saveFailed = false;
             if (data == null) { ui.Show(); return; }
             ClearEncounter("continue");
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.ResumeRun(data.runId, data.difficulty.ToString(), data.wave);
 #endif
             savedRunId = data.runId;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            savedRevision = revision;
+            ownsSlot = true;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             metricsWaveJumpPending = false;
 #endif
             Wave = Mathf.Clamp(data.wave, 1, FinalBossWave);
@@ -507,7 +586,7 @@ namespace GoGhost.Duel
             }
             FirstConfiguration = !tutorialDone;
             if (tutorialDone) handler.RestoreSpeakerName(); else handler.ResetSpeakerName();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.SetName(Appearance.DisplayName, true);
 #endif
             SetPhase(DuelPhase.Configure);

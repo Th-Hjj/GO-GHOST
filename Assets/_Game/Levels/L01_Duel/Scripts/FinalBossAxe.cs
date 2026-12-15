@@ -46,7 +46,7 @@ namespace GoGhost.Duel
         readonly float[] readyAt=new float[Timings.Length];
         readonly List<Vector2> path=new List<Vector2>(12);
         int attackId=100000;
-        bool waveReleased, waveTouched, transitionHeld,hitDone;
+        bool waveReleased, waveTouched, transitionHeld;
         float invasionRecoverAt;
         internal Vector2 WaveOrigin { get; private set; }
         internal float WaveRadius { get; private set; }
@@ -121,7 +121,7 @@ namespace GoGhost.Duel
             var tuning=game.GetBossMoveTuning(PhaseTwo,(int)move);
             var def=Timings[(int)move];
             acceptedTiming=new Timing(tuning.Windup,def.Lock,def.Active,tuning.Recovery,tuning.Cooldown,tuning.Damage);
-            Current=move;attackId++;Started[(int)move]++;hitDone=false;AxeFlying=false;
+            Current=move;attackId++;Started[(int)move]++;AxeFlying=false;
             if (!AdvancesDuringWindup(move) || !StepIntoWindup(move)) actor.Motor.HoldHorizontal();
             SetPhase(Stage.Prepare,acceptedTiming.Prepare);
             activeAt=phaseUntil+acceptedTiming.Lock;

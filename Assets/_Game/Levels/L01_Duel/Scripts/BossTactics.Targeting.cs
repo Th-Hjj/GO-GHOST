@@ -171,7 +171,7 @@ namespace GoGhost.Duel
         {
             if(actor.Coordinator==null)return false;
             Vector2 delta=target-from;
-            var filter=new ContactFilter2D().NoFilter();filter.SetLayerMask(1<<actor.gameObject.layer);filter.useTriggers=Physics2D.queriesHitTriggers;
+            var filter=ContactFilter2D.noFilter;filter.SetLayerMask(1<<actor.gameObject.layer);filter.useTriggers=Physics2D.queriesHitTriggers;
             Physics2D.CircleCast(from,actor.ProjectilePrefab.Radius,delta.normalized,filter,allyHits,delta.magnitude);
             foreach(var hit in allyHits)
                 foreach(var other in actor.Coordinator.Actors)if(other!=actor&&other.IsAlive&&hit.collider==other.Body)return true;

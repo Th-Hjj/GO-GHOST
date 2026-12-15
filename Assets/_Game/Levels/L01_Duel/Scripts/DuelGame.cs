@@ -72,6 +72,7 @@ namespace GoGhost.Duel
         {
             Time.timeScale = 1;
             AudioListener.pause = false;
+            DesktopSaveMigration.ImportOnce();
             GameSettings.Load();
             music?.StopMusic(true);
             Application.runInBackground = true;
@@ -98,7 +99,7 @@ namespace GoGhost.Duel
             // Global engine state first: a failure below must never leave the next scene frozen or muted.
             Time.timeScale = 1;
             AudioListener.pause = false;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             FinishMetrics("abandoned", reason: "scene_closed");
             PlayMetrics.EndRun("scene_closed");
 #endif
@@ -114,7 +115,9 @@ namespace GoGhost.Duel
         void OnApplicationFocus(bool focus)
         {
             unfocused = !focus;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (!focus) developerResumeOnClose = false;
+#endif
             if (!focus && (Phase == DuelPhase.Fight || Phase == DuelPhase.Prepare || Phase == DuelPhase.Training || VictoryPresentation)) SetPause(true);
         }
         public void NewGame() => StartNewRun(GameDifficulty.Normal, tutorialWanted: true);
@@ -124,11 +127,13 @@ namespace GoGhost.Duel
             SaveNotice = null; saveFailed = savedRulesNeedRepair = false;
             handler.ResetSpeakerName();
             ClearEncounter("new_game");
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.ResetRun(difficulty.ToString(), tutorialWanted ? "On" : "Off");
 #endif
             savingRun = true; faceSaved = tutorialDone = false; savedRunId = tutorialLine = null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            savedRevision = GameSave.SlotRevision();
+            ownsSlot = false;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             metricsWaveJumpPending = false;
 #endif
             Wave = 1;
@@ -155,7 +160,7 @@ namespace GoGhost.Duel
         {
             if (Phase != DuelPhase.CharacterCreation || DeveloperToolsOpen || startup != null) return;
             Appearance.Name = Appearance.Name.Trim();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.SetName(Appearance.DisplayName, true);
             PlayMetrics.RecordConfiguration(DraftLoadout);
 #endif
@@ -182,7 +187,7 @@ namespace GoGhost.Duel
         {
             if(Phase!=DuelPhase.Configure||Paused)return;
             edit(DraftLoadout);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.RecordConfiguration(DraftLoadout, change);
 #endif
             // Commit the next prompt and the confirmed rule in the same save.
@@ -288,7 +293,7 @@ namespace GoGhost.Duel
             effects?.SetPaused(true);
             Physics2D.SyncTransforms();
             FightClock = 0;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (!training) BeginMetrics();
 #endif
             if (training)
@@ -357,7 +362,7 @@ namespace GoGhost.Duel
             input.SetGameplayInputEnabled(true);
             foreach (var actor in actors) actor.StartCombat();
             coordinator.BeginCombat();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.StartCounting();   // METRICS: jumps and dodges count from here
 #endif
             SetPhase(DuelPhase.Fight);
@@ -376,7 +381,7 @@ namespace GoGhost.Duel
             // An unfinished character is not worth a save.
             if (Phase != DuelPhase.CharacterCreation) SaveGame();
             ClearEncounter("main_menu");
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             PlayMetrics.EndRun("main_menu");
 #endif
             SetPhase(DuelPhase.Menu);
@@ -396,7 +401,7 @@ namespace GoGhost.Duel
         void ApplyPause(bool value)
         {
             Paused = value;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             MetricsStage();
 #endif
             // A held result keeps the fight stopped whether or not the pause menu is open.
@@ -456,11 +461,12 @@ namespace GoGhost.Duel
             bool finalClear = value == DuelPhase.Between && Wave == FinalBossWave;
             if (finalClear && savingRun)
             {
-                if (!GameSave.Delete()) SaveNotice = GameSave.LastMessage;
+                if (ownsSlot && !GameSave.DeleteIfCurrent(savedRevision)) SaveNotice = GameSave.LastMessage;
+                ownsSlot = false;
                 savingRun = false; GameProgress.Cleared = true;
             }
             else if (value == DuelPhase.Configure || value == DuelPhase.TargetProfile || value == DuelPhase.Between) SaveGame();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             MetricsStage();
             if (finalClear || value == DuelPhase.Complete && Wave == BonusWave) PlayMetrics.EndRun("complete");
 #endif
@@ -497,10 +503,13 @@ namespace GoGhost.Duel
             ui.ResetEncounterPresentation();
             ResetFinalBossTransition();
             EmpSweep = null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             FinishMetrics("abandoned", reason: reason);
 #endif
-            DeveloperToolsOpen = developerResumeOnClose = false;
+            DeveloperToolsOpen = false;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+            developerResumeOnClose = false;
+#endif
             StopCombat();
             if (music != null && !music.PreparationPlaying) music.StopMusic(true);
             Paused = ResultHeld = false;
@@ -517,14 +526,14 @@ namespace GoGhost.Duel
         }
         void Update()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             TickMetrics();
 #endif
             if (!ui.DeveloperShortcutConsumed && !ui.OverlayOpen && !ui.EscapeClaimed && !ui.TextEntryFocused && GameSettings.Pressed(GameSettings.Pause)) SetPause(!Paused);
             if (Paused || DeveloperToolsOpen) return;
             if (InvasionHeld) { TickInvasionReading(); return; }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+            if ((Application.isEditor || Debug.isDebugBuild) && Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
                 DefeatCurrentBoss();
 #endif
             if (creationQuestionAt.HasValue && AudioSettings.dspTime >= creationQuestionAt.Value)
@@ -532,7 +541,7 @@ namespace GoGhost.Duel
                 creationQuestionAt = null;
                 handler.PlayLine("Handler/WhoAreYou");
             }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if(Phase==DuelPhase.Fight&&Wave==BonusWave&&Player!=null&&!Player.IsDead
                 &&Keyboard.current!=null&&Keyboard.current.pKey.wasPressedThisFrame)coordinator?.RequestNextDebugCombo();
 #endif
@@ -558,7 +567,7 @@ namespace GoGhost.Duel
         void FixedUpdate()
         {
             if ((Phase == DuelPhase.Fight || Phase == DuelPhase.Training) && !Paused) FightClock += Time.fixedDeltaTime;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (Phase == DuelPhase.Fight) TickCombatMetrics();
 #endif
         }
@@ -577,7 +586,7 @@ namespace GoGhost.Duel
             bool defeat = Player.IsDead;
             if (defeat && FinalBossCutscene) ResetFinalBossTransition();
             Trace($"result wave={Wave} player={Player.CurrentHealth} bosses={HealthSummary()} elapsed={FightClock:0.00}");
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             FinishMetrics(defeat ? "died" : "won", !defeat && Wave == 2);
 #endif
             if (!defeat)
@@ -591,11 +600,11 @@ namespace GoGhost.Duel
         }
         public void Trace(string message)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             if (diagnostics) Debug.Log($"[LegacyCombat {FightClock:0.00}] {message}");
 #endif
         }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         // Entry selects only the normal configuration; no fight-state injection.
         public void ConfigurePlaytestWave(int wave)
         {
